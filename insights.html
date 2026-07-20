@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Insights Intelligence</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --accent: #D4AF37; /* Lagos Gold */
+            --bg: #050507;
+            --panel: #0a0a0c;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --sidebar-expanded: 260px;
+            --sidebar-collapsed: 80px;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { margin: 0; background: var(--bg); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR SYSTEM (Matches Dashboard/Vault/Studio) --- */
+        nav.sidebar {
+            width: var(--sidebar-expanded);
+            border-right: 1px solid var(--border);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1000;
+        }
+        nav.sidebar.collapsed { width: var(--sidebar-collapsed); padding: 40px 0; align-items: center; }
+
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; text-decoration: none; color: inherit; width: 100%; padding-left: 10px; }
+        .brand i { color: var(--accent); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4)); }
+        .brand span { font-weight: 800; font-size: 1.5rem; letter-spacing: -1.2px; transition: opacity 0.2s; }
+        .sidebar.collapsed .brand span { opacity: 0; display: none; }
+
+        .nav-links { flex: 1; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+        .nav-separator { height: 1px; background: var(--border); margin: 20px 15px; width: calc(100% - 30px); }
+        .sidebar.collapsed .nav-separator { width: 30px; margin: 20px auto; }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
+            color: #666; text-decoration: none; transition: var(--transition); position: relative;
+        }
+        .nav-item.active { background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+        .nav-item:hover:not(.active) { color: #fff; background: var(--glass); }
+        .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; width: 48px; margin: 0 auto; }
+        .sidebar.collapsed .nav-item span { display: none; }
+
+        .tooltip {
+            position: absolute; left: 100%; margin-left: 20px; background: var(--accent); color: #000;
+            padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+            opacity: 0; pointer-events: none; transition: 0.2s; white-space: nowrap; z-index: 1001;
+        }
+        .sidebar.collapsed .nav-item:hover .tooltip { opacity: 1; margin-left: 12px; }
+
+        .collapse-toggle {
+            position: absolute; top: 44px; right: -12px; width: 24px; height: 24px;
+            background: var(--accent); color: #000; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); z-index: 1002;
+        }
+
+        .profile-card { background: var(--glass); border: 1px solid var(--border); padding: 16px; border-radius: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+        .sidebar.collapsed .profile-card { background: transparent; border: none; padding: 0; align-items: center; }
+        .avatar-container { position: relative; width: fit-content; }
+        .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: #1a1a1a; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+        .sidebar.collapsed .avatar-circle { width: 48px; height: 48px; border-color: var(--accent); }
+        .active-pulse { position: absolute; bottom: 2px; right: 2px; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; border: 2px solid #000; }
+        .active-pulse::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--accent); animation: gold-pulse 2s infinite; }
+        @keyframes gold-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+        .user-info h4 { margin: 0; font-size: 0.9rem; font-weight: 800; }
+        .user-info p { margin: 2px 0 0; font-size: 0.7rem; color: #555; }
+        .upgrade-btn { width: 100%; padding: 10px; background: var(--accent); border: none; border-radius: 10px; font-weight: 800; font-size: 0.75rem; cursor: pointer; color: #000; }
+        .sidebar.collapsed .user-info, .sidebar.collapsed .upgrade-btn { display: none; }
+
+
+        /* --- CONTENT AREA --- */
+        main.content { flex: 1; overflow-y: auto; padding: 60px; background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.02), transparent 800px); display: flex; flex-direction: column; gap: 60px; }
+        
+        .header-title h1 { font-size: 2.5rem; font-weight: 800; margin: 0; letter-spacing: -1.5px; }
+        .header-title p { color: #666; margin-top: 8px; font-size: 1.1rem; }
+ 
+        /* Empty State */
+        .empty-hero {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 32px;
+            padding: 80px 40px;
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+            animation: slideUp 0.8s ease-out;
+        }
+        .icon-box {
+            width: 80px; height: 80px; background: var(--glass); border: 1px solid var(--border);
+            border-radius: 24px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 32px; color: var(--accent);
+        }
+        .empty-hero h2 { font-size: 2.2rem; margin-bottom: 16px; font-weight: 800; }
+        .empty-hero p { color: #888; max-width: 480px; margin: 0 auto 40px; line-height: 1.6; font-size: 1.1rem; }
+        
+        .btn-gold {
+            background: var(--accent); color: #000; border: none; padding: 18px 36px;
+            border-radius: 16px; font-weight: 800; cursor: pointer; transition: var(--transition);
+            display: inline-flex; align-items: center; gap: 12px; text-decoration: none;
+        }
+        .btn-gold:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3); }
+ 
+        /* Locked Cards */
+        .locked-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
+        .locked-card {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 28px;
+            padding: 40px; position: relative; height: 240px; display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        .locked-card i.lock-icon { position: absolute; top: 32px; left: 32px; color: var(--accent); opacity: 0.8; }
+        .locked-card h4 { margin: 0; filter: blur(4px); opacity: 0.3; }
+        .locked-card .lock-text { color: #555; font-size: 0.8rem; font-weight: 600; margin-top: 8px; }
+ 
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar" id="sidebar">
+        <button class="collapse-toggle" onclick="toggleSidebar()">
+            <i data-lucide="chevron-left" id="toggle-icon"></i>
+        </button>
+        <a href="dashboard.html" class="brand">
+            <i data-lucide="leaf"></i>
+            <span>scrabl.</span>
+        </a>
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-item">
+                <i data-lucide="home"></i> <span>Home</span>
+                <div class="tooltip">Home</div>
+            </a>
+            <a href="studio.html" class="nav-item">
+                <i data-lucide="sparkles"></i> <span>Studio</span>
+                <div class="tooltip">Studio</div>
+            </a>
+            <a href="vault.html" class="nav-item">
+                <i data-lucide="archive"></i> <span>Vault</span>
+                <div class="tooltip">Vault</div>
+            </a>
+            <a href="insights.html" class="nav-item active">
+                <i data-lucide="bar-chart-2"></i> <span>Insights</span>
+                <div class="tooltip">Insights</div>
+            </a>
+            <a href="alerts.html" class="nav-item">
+                <i data-lucide="bell"></i> <span>Alerts</span>
+                <div class="tooltip">Alerts</div>
+            </a>
+
+            <div class="nav-separator"></div>
+
+            <a href="projects.html" class="nav-item">
+                <i data-lucide="folder-git-2"></i> <span>Projects</span>
+                <div class="tooltip">Projects</div>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i data-lucide="settings"></i> <span>Settings</span>
+                <div class="tooltip">Settings</div>
+            </a>
+        </div>
+        <div class="profile-card">
+            <div class="avatar-container">
+                <div class="avatar-circle" id="avatar-circle">??</div>
+                <div class="active-pulse"></div>
+            </div>
+            <div class="user-info">
+                <h4 id="user-display-name">Loading...</h4>
+                <p id="user-display-handle">@user</p>
+            </div>
+            <button class="upgrade-btn">Upgrade</button>
+        </div>
+    </nav>
+
+    <main class="content">
+        <header class="header-title">
+            <h1>Intelligence Insights</h1>
+            <p>The AI will reveal signals once it analyzes your creations.</p>
+        </header>
+ 
+        <div class="empty-hero">
+            <div class="icon-box"><i data-lucide="shield-alert" size="32"></i></div>
+            <h2>No Insights Yet</h2>
+            <p>Start a project in Studio so Scrabl can understand your content and generate powerful insights.</p>
+            <a href="studio.html" class="btn-gold">Go to Studio <i data-lucide="arrow-right" size="18"></i></a>
+        </div>
+ 
+        <div class="locked-grid" style="margin-top: 80px;">
+            <div class="locked-card">
+                <i data-lucide="lock" class="lock-icon"></i>
+                <h4>Audience Retention</h4>
+                <div class="lock-text">Available after your first 3 projects</div>
+            </div>
+            <div class="locked-card">
+                <i data-lucide="lock" class="lock-icon"></i>
+                <h4>Best Posting Time</h4>
+                <div class="lock-text">Available after your first 3 projects</div>
+            </div>
+            <div class="locked-card">
+                <i data-lucide="lock" class="lock-icon"></i>
+                <h4>Hook Performance Score</h4>
+                <div class="lock-text">Available after your first 3 projects</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const icon = document.getElementById('toggle-icon');
+            sidebar.classList.toggle('collapsed');
+            icon.setAttribute('data-lucide', sidebar.classList.contains('collapsed') ? 'chevron-right' : 'chevron-left');
+            lucide.createIcons();
+        }
+ 
+        function syncIdentity() {
+            const userData = localStorage.getItem('scrabl_user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                document.getElementById('user-display-name').textContent = user.name;
+                document.getElementById('user-display-handle').textContent = `@${user.name.split(' ')[0].toLowerCase()}_s`;
+                document.getElementById('avatar-circle').textContent = user.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+            }
+        }
+ 
+        window.onload = () => {
+            lucide.createIcons();
+            syncIdentity();
+        };
+    </script>
+</body>
+</html>

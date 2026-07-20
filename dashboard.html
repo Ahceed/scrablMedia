@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Dashboard</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --accent: #D4AF37; /* Lagos Gold */
+            --bg: #0a0a0c;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --sidebar-w: 260px;
+            --right-w: 340px;
+            --sidebar-expanded: 260px;
+            --sidebar-collapsed: 80px;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- ATMOSPHERIC BACKDROP --- */
+        .glow-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+/* --- PREMIUM SIDEBAR CSS --- */
+nav.sidebar {
+    width: var(--sidebar-expanded);
+    border-right: 1px solid var(--border);
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    transition: var(--transition);
+    position: relative;
+    z-index: 1000;
+}
+
+nav.sidebar.collapsed { width: var(--sidebar-collapsed); padding: 40px 0; align-items: center; }
+
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; text-decoration: none; color: inherit; width: 100%; padding-left: 10px; }
+.brand i { color: var(--accent); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4)); }
+.brand span { font-weight: 800; font-size: 1.5rem; letter-spacing: -1.2px; transition: opacity 0.2s; }
+.sidebar.collapsed .brand span { opacity: 0; display: none; }
+
+.nav-links { flex: 1; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.nav-separator { height: 1px; background: var(--border); margin: 20px 15px; width: calc(100% - 30px); }
+.sidebar.collapsed .nav-separator { width: 30px; margin: 20px auto; }
+
+.nav-item {
+    display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
+    color: #666; text-decoration: none; transition: var(--transition); position: relative;
+}
+.nav-item.active { background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+.nav-item:hover:not(.active) { color: #fff; background: var(--glass); }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; width: 48px; margin: 0 auto; }
+.sidebar.collapsed .nav-item span { display: none; }
+
+.tooltip {
+    position: absolute; left: 100%; margin-left: 20px; background: var(--accent); color: #000;
+    padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: 0.2s; white-space: nowrap; z-index: 1001;
+}
+.sidebar.collapsed .nav-item:hover .tooltip { opacity: 1; margin-left: 12px; }
+
+.collapse-toggle {
+    position: absolute; top: 44px; right: -12px; width: 24px; height: 24px;
+    background: var(--accent); color: #000; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5); z-index: 1002;
+}
+
+.profile-card { background: var(--glass); border: 1px solid var(--border); padding: 16px; border-radius: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 12px; transition: var(--transition); }
+.sidebar.collapsed .profile-card { background: transparent; border: none; padding: 0; align-items: center; }
+
+.avatar-container { position: relative; width: fit-content; }
+.avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: #1a1a1a; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+.sidebar.collapsed .avatar-circle { width: 48px; height: 48px; border-color: var(--accent); }
+
+.active-pulse { position: absolute; bottom: 2px; right: 2px; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; border: 2px solid #000; }
+.active-pulse::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--accent); animation: gold-pulse 2s infinite; }
+@keyframes gold-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+
+.user-info h4 { margin: 0; font-size: 0.9rem; font-weight: 800; }
+.user-info p { margin: 2px 0 0; font-size: 0.7rem; color: #555; }
+.upgrade-btn { width: 100%; padding: 10px; background: var(--accent); border: none; border-radius: 10px; font-weight: 800; font-size: 0.75rem; cursor: pointer; color: #000; }
+.sidebar.collapsed .user-info, .sidebar.collapsed .upgrade-btn { display: none; }
+
+       /* --- MAIN CONTENT --- */
+        main.workspace {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 5;
+            overflow-y: auto;
+        }
+ 
+        /* CREATOR PROFILE CARD */
+        .creator-profile {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(212, 175, 55, 0.02) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 32px;
+            border-radius: 32px;
+            margin-bottom: 60px;
+            display: flex;
+            align-items: flex-start;
+            gap: 28px;
+        }
+ 
+        .profile-avatar-xl { width: 120px; height: 120px; border-radius: 50%; background: #1a1a1a; border: 3px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 800; color: var(--accent); flex-shrink: 0; }
+ 
+        .profile-info { flex: 1; }
+        .profile-info h2 { margin: 0; font-size: 2rem; font-weight: 800; }
+        .profile-meta { display: flex; gap: 24px; margin-top: 12px; flex-wrap: wrap; }
+        .meta-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: #888; }
+        .meta-item i { color: var(--accent); width: 16px; }
+        .niche-badge { display: inline-block; background: var(--accent); color: #000; padding: 6px 14px; border-radius: 20px; font-weight: 700; font-size: 0.8rem; margin-top: 12px; }
+ 
+        .profile-actions { display: flex; gap: 12px; margin-top: 20px; }
+        .btn-secondary { background: var(--glass); border: 1px solid var(--border); color: #fff; padding: 10px 20px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: var(--transition); }
+        .btn-secondary:hover { border-color: var(--accent); background: rgba(212, 175, 55, 0.05); }
+ 
+        /* SETUP PROGRESS RING */
+        .progress-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 60px;
+            max-width: 900px;
+        }
+ 
+        .progress-ring-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+ 
+        .progress-ring-svg { width: 200px; height: 200px; margin-bottom: 20px; }
+        .progress-circle { fill: none; stroke: rgba(255,255,255,0.05); stroke-width: 8; }
+        .progress-circle-fill { fill: none; stroke: var(--accent); stroke-width: 8; stroke-dasharray: 565.48; stroke-dashoffset: 565.48; transition: stroke-dashoffset 0.6s ease; stroke-linecap: round; }
+        .progress-text { text-align: center; }
+        .progress-text h3 { margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+        .progress-text p { margin: 4px 0 0; color: #888; font-size: 0.9rem; }
+ 
+        .progress-checklist { display: flex; flex-direction: column; gap: 16px; }
+        .progress-checklist a { text-decoration: none; color: #fff; }
+        .progress-item {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .progress-item.completed { border-color: var(--accent); background: rgba(212, 175, 55, 0.08); }
+        .progress-item:hover { border-color: rgba(212, 175, 55, 0.4); }
+        .progress-item-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0; }
+        .progress-item.completed .progress-item-check { border-color: var(--accent); background: var(--accent); color: #000; }
+        .progress-item-text h4 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+        .progress-item-text p { margin: 4px 0 0; font-size: 0.8rem; color: #666; }
+ 
+        /* TRENDING IN YOUR NICHE */
+        .trending-section { max-width: 1000px; }
+        .section-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: var(--accent); }
+ 
+        .trending-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .trending-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 20px;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        .trending-card:hover { border-color: var(--accent); background: rgba(212, 175, 55, 0.02); transform: translateY(-4px); }
+        .trending-tag { display: inline-block; background: rgba(212, 175, 55, 0.15); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; margin-bottom: 12px; }
+        .trending-card h4 { margin: 0 0 12px; font-size: 1.1rem; font-weight: 700; }
+        .trending-card p { color: #888; margin: 0 0 16px; font-size: 0.9rem; line-height: 1.5; }
+        .trending-cta {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .trending-cta:hover { border-color: var(--accent); background: rgba(212, 175, 55, 0.1); }
+ 
+        /* ACTION CARDS GRID */
+        .action-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            width: 100%;
+            max-width: 1000px;
+            margin-top: 60px;
+        }
+
+        .action-cards a {
+            text-decoration: none;
+            color: #fff;
+        }
+
+        .card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 32px;
+            border-radius: 28px;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+ 
+        .card:hover { 
+            transform: translateY(-8px);
+            border-color: rgba(212, 175, 55, 0.4);
+            background: rgba(212, 175, 55, 0.02);
+        }
+ 
+        .card i { color: var(--accent); margin-bottom: 24px; width: 32px; height: 32px; }
+        .card h3 { margin: 0 0 12px 0; font-size: 1.2rem; font-weight: 700; margin-top: 15px;}
+        .card p { font-size: 0.9rem; color: #888; line-height: 1.6; margin: 0; }
+ 
+        .btn-gold {
+            background: var(--accent); color: #000; border: none; padding: 14px 28px;
+            border-radius: 12px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+            transition: var(--transition); display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3); }
+    </style>
+</head>
+<body>
+
+    <div class="glow-overlay"></div>
+
+   <nav class="sidebar" id="sidebar">
+    <button class="collapse-toggle" onclick="toggleSidebar()">
+        <i data-lucide="chevron-left" id="toggle-icon"></i>
+    </button>
+
+    <a href="index.html" class="brand">
+        <i data-lucide="leaf"></i>
+        <span>scrabl.</span>
+    </a>
+
+    <div class="nav-links">
+        <a href="dashboard.html" class="nav-item active">
+            <i data-lucide="home"></i> <span>Home</span>
+            <div class="tooltip">Home</div>
+        </a>
+        <a href="studio.html" class="nav-item">
+            <i data-lucide="sparkles"></i> <span>Studio</span>
+            <div class="tooltip">Studio</div>
+        </a>
+        <a href="vault.html" class="nav-item">
+            <i data-lucide="archive"></i> <span>Vault</span>
+            <div class="tooltip">Vault</div>
+        </a>
+        <a href="insights.html" class="nav-item">
+            <i data-lucide="bar-chart-2"></i> <span>Insights</span>
+            <div class="tooltip">Insights</div>
+        </a>
+        <a href="alerts.html" class="nav-item">
+            <i data-lucide="bell"></i> <span>Alerts</span>
+            <div class="tooltip">Alerts</div>
+        </a>
+
+        <div class="nav-separator"></div>
+
+        <a href="projects.html" class="nav-item">
+            <i data-lucide="folder-git-2"></i> <span>Projects</span>
+            <div class="tooltip">Projects</div>
+        </a>
+        <a href="settings.html" class="nav-item">
+            <i data-lucide="settings"></i> <span>Settings</span>
+            <div class="tooltip">Settings</div>
+        </a>
+    </div>
+
+    <div class="profile-card">
+        <div class="avatar-container">
+            <div class="avatar-circle" id="avatar-circle">??</div>
+            <div class="active-pulse"></div>
+        </div>
+        <div class="user-info">
+            <h4 id="user-display-name">Loading...</h4>
+            <p id="user-display-handle">@user</p>
+        </div>
+        <button class="upgrade-btn">Upgrade</button>
+    </div>
+</nav>
+
+
+ <main class="workspace">
+        <!-- CREATOR PROFILE CARD -->
+        <div class="creator-profile">
+            <div class="profile-avatar-xl" id="profile-avatar">??</div>
+            <div class="profile-info">
+                <h2 id="profile-name">Creator</h2>
+                <div class="profile-meta">
+                    <div class="meta-item">
+                        <i data-lucide="zap"></i>
+                        <span id="profile-niche">Your Niche</span>
+                    </div>
+                    <div class="meta-item">
+                        <i data-lucide="calendar"></i>
+                        <span>Member since <span id="member-since">2025</span></span>
+                    </div>
+                </div>
+                <div class="niche-badge" id="niche-type">Loading...</div>
+                <div class="profile-actions">
+                    <button class="btn-secondary" onclick="alert('Edit profile coming soon')">Edit Profile</button>
+                    <button class="btn-secondary" onclick="window.location.href='settings.html'">Settings</button>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- SETUP PROGRESS & TRENDING -->
+        <div class="progress-section">
+            <!-- PROGRESS RING -->
+            <div class="progress-ring-wrapper">
+                <svg class="progress-ring-svg" viewBox="0 0 200 200">
+                    <circle class="progress-circle" cx="100" cy="100" r="90"></circle>
+                    <circle class="progress-circle-fill" id="progress-ring" cx="100" cy="100" r="90" transform="rotate(-90 100 100)"></circle>
+                </svg>
+                <div class="progress-text">
+                    <h3 id="progress-percent">0%</h3>
+                    <p>Setup Complete</p>
+                </div>
+            </div>
+ 
+            <!-- CHECKLIST -->
+            <div class="progress-checklist">
+                <div class="progress-item completed">
+                    <div class="progress-item-check">✓</div>
+                    <div class="progress-item-text">
+                        <h4>Niche Captured</h4>
+                        <p id="check-niche-text">Your content category is set</p>
+                    </div>
+                </div>
+                <a href="studio.html">
+                    <div class="progress-item">
+                        <div class="progress-item-check"></div>
+                        <div class="progress-item-text">
+                            <h4>Create First Project</h4>
+                            <p>Generate content for your niche</p>
+                        </div>
+                    </div>
+                </a>
+                <a href="settings.html">
+                    <div class="progress-item">
+                        <div class="progress-item-check"></div>
+                        <div class="progress-item-text">
+                            <h4>Connect Platforms</h4>
+                            <p>Link TikTok, Instagram, YouTube, X</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+ 
+        <!-- TRENDING IN YOUR NICHE -->
+        <div class="trending-section">
+            <div class="section-title">
+                <i data-lucide="trending-up"></i>
+                Trending in <span id="trending-niche">Your Niche</span>
+            </div>
+            <div class="trending-grid" id="trending-grid">
+                <div class="trending-card">
+                    <div class="trending-tag">HOT</div>
+                    <h4>Educational Threads</h4>
+                    <p>Long-form educational content is gaining 40% more engagement</p>
+                    <button class="trending-cta" onclick="window.location.href='studio.html'">Create <i data-lucide="arrow-right" style="width: 14px;"></i></button>
+                </div>
+                <div class="trending-card">
+                    <div class="trending-tag">RISING</div>
+                    <h4>Hook-Based Format</h4>
+                    <p>5-second hooks followed by value are trending across platforms</p>
+                    <button class="trending-cta" onclick="window.location.href='studio.html'">Create <i data-lucide="arrow-right" style="width: 14px;"></i></button>
+                </div>
+                <div class="trending-card">
+                    <div class="trending-tag">NEW</div>
+                    <h4>Quick Takes</h4>
+                    <p>30-60 second takes on current events in your niche</p>
+                    <button class="trending-cta" onclick="window.location.href='studio.html'">Create <i data-lucide="arrow-right" style="width: 14px;"></i></button>
+                </div>
+            </div>
+        </div>
+ 
+        <!-- ACTION CARDS -->
+        <div class="action-cards">
+            <a href="studio.html" class="card">
+                <i data-lucide="sparkles"></i>
+                <h3>Go to Studio</h3>
+                <p>Create captions, hooks, hashtags & more</p>
+            </a>
+            <a href="vault.html" class="card">
+                <i data-lucide="archive"></i>
+                <h3>View Vault</h3>
+                <p>Access all your generated content</p>
+            </a>
+            <a href="insights.html" class="card">
+                <i data-lucide="bar-chart-2"></i>
+                <h3>Insights</h3>
+                <p>Track your content performance</p>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const icon = document.getElementById('toggle-icon');
+            sidebar.classList.toggle('collapsed');
+            icon.setAttribute('data-lucide', sidebar.classList.contains('collapsed') ? 'chevron-right' : 'chevron-left');
+            lucide.createIcons();
+        }
+ 
+        function syncUserData() {
+            const userData = localStorage.getItem('scrabl_user');
+            const prefsData = localStorage.getItem('scrabl_preferences');
+ 
+            if (userData) {
+                const user = JSON.parse(userData);
+                const name = user.name.split(' ')[0];
+                const initials = user.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                
+                document.getElementById('user-display-name').textContent = user.name;
+                document.getElementById('user-display-handle').textContent = `@${name.toLowerCase()}_s`;
+                document.getElementById('avatar-circle').textContent = initials;
+                document.getElementById('profile-avatar').textContent = initials;
+                document.getElementById('profile-name').textContent = user.name;
+                document.getElementById('member-since').textContent = new Date(user.createdAt).getFullYear();
+            }
+ 
+            if (prefsData) {
+                const prefs = JSON.parse(prefsData);
+                const niche = prefs.niche || 'Your Niche';
+                document.getElementById('profile-niche').textContent = niche;
+                document.getElementById('niche-type').textContent = niche;
+                document.getElementById('check-niche-text').textContent = `${niche} • Content category set`;
+                document.getElementById('trending-niche').textContent = niche;
+                
+                updateTrendingByNiche(niche);
+            }
+ 
+            updateProgressRing();
+        }
+ 
+        function updateTrendingByNiche(niche) {
+            const trendingData = {
+                "Tech & Dev": [
+                    { tag: "HOT", title: "Code Tutorials", desc: "Short code snippets with explanations trending 45%+ higher" },
+                    { tag: "RISING", title: "Dev Hot Takes", desc: "Opinionated takes on frameworks and tools gaining momentum" },
+                    { tag: "NEW", title: "API Deep Dives", desc: "5-10min explainers about new APIs and libraries" }
+                ],
+                "Lifestyle & Vlogs": [
+                    { tag: "HOT", title: "Day in My Life", desc: "Authentic day vlogs are getting 60% more engagement" },
+                    { tag: "RISING", title: "Before & After", desc: "Transformation stories showing real progress" },
+                    { tag: "NEW", title: "Travel Hacks", desc: "Quick tips for travelers in any destination" }
+                ],
+                "Finance & Trading": [
+                    { tag: "HOT", title: "Market Analysis", desc: "Daily market breakdowns trending across platforms" },
+                    { tag: "RISING", title: "Personal Finance", desc: "Budget tips and money-saving hacks gaining traction" },
+                    { tag: "NEW", title: "Economic News", desc: "Takes on economic events affecting traders" }
+                ],
+                "Education": [
+                    { tag: "HOT", title: "Lesson Shorts", desc: "Bite-sized lessons condensed into 60-90 seconds" },
+                    { tag: "RISING", title: "Student Stories", desc: "Success stories and learning journeys resonating" },
+                    { tag: "NEW", title: "Skill Breakdowns", desc: "Breaking down complex skills into simple steps" }
+                ]
+            };
+ 
+            const trends = trendingData[niche] || trendingData["Tech & Dev"];
+            const grid = document.getElementById('trending-grid');
+            
+            grid.innerHTML = trends.map(trend => `
+                <div class="trending-card">
+                    <div class="trending-tag">${trend.tag}</div>
+                    <h4>${trend.title}</h4>
+                    <p>${trend.desc}</p>
+                    <button class="trending-cta" onclick="window.location.href='studio.html'">Create <i data-lucide="arrow-right" style="width: 14px;"></i></button>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+ 
+        function updateProgressRing() {
+            const projects = JSON.parse(localStorage.getItem('scrabl_projects')) || [];
+            const connected = JSON.parse(localStorage.getItem('scrabl_connected_platforms')) || [];
+            
+            let progress = 25;
+            if (projects.length > 0) progress += 25;
+            if (connected.length > 0) progress += 50;
+            
+            const circumference = 565.48;
+            const offset = circumference - (progress / 100) * circumference;
+            
+            document.getElementById('progress-ring').style.strokeDashoffset = offset;
+            document.getElementById('progress-percent').textContent = progress + '%';
+            
+            if (projects.length > 0) {
+                const projectItem = document.querySelectorAll('.progress-item')[1];
+                projectItem.classList.add('completed');
+            }
+            if (connected.length > 0) {
+                const platformItem = document.querySelectorAll('.progress-item')[2];
+                platformItem.classList.add('completed');
+            }
+        }
+ 
+        window.addEventListener('DOMContentLoaded', () => {
+            syncUserData();
+            lucide.createIcons();
+        });
+
+    </script>
+</body>
+</html>

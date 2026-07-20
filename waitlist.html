@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>scrabl | Join the inner circle</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile-responsive.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+    <style>
+        .waitlist-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg);
+        }
+        .waitlist-container {
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            padding: 80px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        .waitlist-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(14, 20, 32, 0.38);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            z-index: 10;
+        }
+        .waitlist-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .waitlist-loader-panel {
+            width: min(420px, 100%);
+            padding: 30px 28px;
+            border-radius: 28px;
+            background: rgba(5, 9, 18, 0.94);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.35);
+            text-align: center;
+            color: #f7f8fb;
+        }
+        .leaf-loader {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        .leaf-loader .leaf-icon {
+            font-size: 3.8rem;
+            color: var(--accent);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateZ(0deg);
+            animation: leaf-breathe 2.2s ease-in-out infinite;
+        }
+        .leaf-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgba(135, 209, 255, 0.24);
+            border-radius: 50%;
+        }
+        .leaf-orbit.orbit-1 { width: 100px; height: 100px; animation: spin 5s linear infinite; }
+        .leaf-orbit.orbit-2 { width: 74px; height: 74px; animation: spin 4.2s linear reverse infinite; }
+        .leaf-orbit.orbit-3 { width: 48px; height: 48px; animation: spin 3.2s linear infinite; }
+        .orbit-dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 18px rgba(29, 233, 182, 0.36);
+        }
+        .waitlist-loading-title {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.45rem;
+            margin-bottom: 12px;
+        }
+        .waitlist-loading-copy {
+            font-size: 0.99rem;
+            line-height: 1.75;
+            color: #cbd5e1;
+        }
+        #form-inputs-group {
+            transition: opacity 180ms ease;
+        }
+        #form-inputs-group.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #code-confirm-panel {
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: opacity 180ms ease, transform 180ms ease;
+        }
+        #code-confirm-panel.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        @keyframes leaf-breathe {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+            50% { transform: translate(-50%, -50%) rotate(12deg) scale(1.06); }
+        }
+        @keyframes spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <section class="waitlist-page">
+        <div class="waitlist-container glass-panel">
+            <div class="modal-header">
+                <span class="features-badge">Early Access</span>
+                <h1 class="modal-title" style="font-family: 'DM Sans', sans-serif; font-size: 3.5rem; line-height: 1;">Join the <br> Inner Circle<span>.</span></h1>
+                <p style="color: var(--subtext); margin-top: 20px;">Be the first to know when Scrabl. goes live. <br> Get early bird pricing and exclusive creator tips.</p>
+            </div>
+
+            <form id="waitlist-form" style="margin-top: 40px;">
+                <div id="form-inputs-group">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <input id="waitlist-name" type="text" placeholder="Your name (optional)" style="width: 100%; padding: 18px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.02); color: var(--text);">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <input id="waitlist-email" type="email" placeholder="Enter your best email" required style="width: 100%; padding: 18px; border-radius: 12px; border: 1px solid var(--card-border); background: rgba(0,0,0,0.02); color: var(--text);">
+                    </div>
+                    <button type="submit" class="cta-massive" style="width: 100%; padding: 18px; border-radius: 100px; cursor: pointer;">Reserve My Spot</button>
+                    <p id="waitlist-message" style="margin-top: 18px; color: var(--subtext); font-size: 0.95rem;"></p>
+                </div>
+                
+                <div id="code-confirm-panel" style="display:none; margin-top: 0; text-align:center; padding: 20px 0;">
+                    <h2 style="font-size: 1.8rem; margin-bottom: 12px; color: var(--text);">Confirm Your Email</h2>
+                    <p id="code-email-display" style="color: var(--subtext); font-size: 0.95rem; margin-bottom: 28px;"></p>
+                    <input id="waitlist-code" type="text" placeholder="Enter code from email" autocomplete="one-time-code" style="width:100%; padding:16px; border-radius:14px; border:1px solid rgba(0,0,0,0.14); background: rgba(255,255,255,0.98); color:#0f172a; margin-bottom:16px; font-size:1rem;" />
+                    <button id="verify-code-btn" type="button" class="cta-massive" style="width:100%; padding:16px; border-radius:100px; cursor:pointer;">Verify Code</button>
+                    <p id="code-message" style="margin-top:14px; color: #cbd5e1; font-size:0.95rem;"></p>
+                </div>
+            </form>
+
+            <div class="waitlist-overlay" id="waitlist-overlay" aria-hidden="true">
+                <div class="waitlist-loader-panel">
+                    <div class="leaf-loader">
+                        <div class="leaf-orbit orbit-1"><div class="orbit-dot"></div></div>
+                        <div class="leaf-orbit orbit-2"><div class="orbit-dot"></div></div>
+                        <div class="leaf-orbit orbit-3"><div class="orbit-dot"></div></div>
+                        <i class="bx bx-leaf leaf-icon"></i>
+                    </div>
+                    <div class="waitlist-loading-title">Hang tight — Scrabl. is preparing your invite.</div>
+                    <div class="waitlist-loading-copy" id="waitlist-loading-copy">
+                        A mail with a code has been sent to you. Input the code and join the waitlist to get notified when Scrabl's full features are unlocked.
+                    </div>
+                </div>
+            </div>
+            
+            <a href="index.html" style="display: block; margin-top: 30px; color: var(--subtext); font-size: 0.9rem; text-decoration: none;">← Back to Home</a>
+        </div>
+    </section>
+
+    <script>
+        const form = document.getElementById('waitlist-form');
+        const emailInput = document.getElementById('waitlist-email');
+        const messageEl = document.getElementById('waitlist-message');
+        const overlay = document.getElementById('waitlist-overlay');
+        const loadingCopy = document.getElementById('waitlist-loading-copy');
+        const formInputsGroup = document.getElementById('form-inputs-group');
+        const codeConfirmPanel = document.getElementById('code-confirm-panel');
+        const codeEmailDisplay = document.getElementById('code-email-display');
+        const codeInput = document.getElementById('waitlist-code');
+        const verifyBtn = document.getElementById('verify-code-btn');
+        const codeMessage = document.getElementById('code-message');
+
+        const backendBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? (window.location.port === '5000' ? '' : 'http://localhost:5000')
+            : '';
+
+        let submittedEmail = '';
+        let submittedName = '';
+
+        function setWaitlistView(view) {
+            const showingCode = view === 'code';
+            formInputsGroup.style.display = showingCode ? 'none' : 'block';
+            codeConfirmPanel.style.display = showingCode ? 'block' : 'none';
+            formInputsGroup.classList.toggle('is-hidden', showingCode);
+            codeConfirmPanel.classList.toggle('is-visible', showingCode);
+        }
+
+        function showOverlay() {
+            overlay.classList.add('active');
+        }
+
+        function hideOverlay() {
+            overlay.classList.remove('active');
+        }
+
+        function showFinalSuccess(name) {
+            form.innerHTML = `
+                <div style="padding: 20px;">
+                    <i class='bx bxs-party' style='font-size: 3rem; color: var(--accent);'></i>
+                    <h2 style="font-family: 'Instrument Serif'; font-size: 2rem; margin-top: 15px;">You're on the list<span>.</span></h2>
+                    <p style="color: var(--subtext); margin-top: 10px;">Thanks ${name || 'creator'}, your waitlist spot is confirmed and your launch invitation is on the way.</p>
+                </div>
+            `;
+            hideOverlay();
+        }
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('[Waitlist] Form submitted');
+            messageEl.textContent = '';
+            const email = emailInput.value.trim();
+            if (!email) {
+                messageEl.textContent = 'Please enter your email address.';
+                return;
+            }
+
+            const button = form.querySelector('button[type="submit"]');
+            button.disabled = true;
+            button.textContent = 'Saving...';
+
+            const name = document.getElementById('waitlist-name').value.trim();
+            const apiUrl = `${backendBase}/api/waitlist`;
+            console.log('[Waitlist] Posting to:', apiUrl);
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, name })
+                });
+                const data = await response.json();
+                console.log('[Waitlist] Response:', response.status, data);
+
+                if (!response.ok) {
+                    messageEl.textContent = data?.error || 'Could not join the waitlist right now.';
+                    button.disabled = false;
+                    button.textContent = 'Reserve My Spot';
+                    return;
+                }
+
+                submittedName = name;
+                submittedEmail = email;
+                console.log('[Waitlist] Signup success. Showing code panel for:', email);
+                codeEmailDisplay.textContent = `We sent a code to ${email}.`;
+                codeInput.value = '';
+                codeMessage.textContent = 'Check your inbox or spam folder for the code and enter it above.';
+                codeMessage.style.color = '#cbd5e1';
+
+                setWaitlistView('code');
+                requestAnimationFrame(() => {
+                    codeInput.focus();
+                });
+                console.log('[Waitlist] Code panel now visible, form inputs hidden');
+            } catch (err) {
+                console.error('[Waitlist] Submit error:', err);
+                messageEl.textContent = 'Network error. Make sure the backend is running on http://localhost:5000 and refresh the page.';
+                button.disabled = false;
+                button.textContent = 'Reserve My Spot';
+                hideOverlay();
+            }
+        });
+
+        verifyBtn.addEventListener('click', async function() {
+            const code = codeInput.value.trim();
+            if (!code) {
+                codeMessage.style.color = '#fb7185';
+                codeMessage.textContent = 'Enter the code from your email.';
+                return;
+            }
+
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying...';
+            codeMessage.style.color = '#cbd5e1';
+            codeMessage.textContent = 'Checking your code...';
+            console.log('[Waitlist] Verifying code for:', submittedEmail);
+
+            try {
+                const response = await fetch(`${backendBase}/api/waitlist/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: submittedEmail, code })
+                });
+                const data = await response.json();
+                console.log('[Waitlist] Verify response:', response.status, data);
+
+                if (!response.ok) {
+                    codeMessage.style.color = '#fb7185';
+                    codeMessage.textContent = data?.error || 'That code does not match. Please try again.';
+                    verifyBtn.disabled = false;
+                    verifyBtn.textContent = 'Verify Code';
+                    return;
+                }
+
+                codeMessage.style.color = '#7dd3fc';
+                codeMessage.textContent = 'Code confirmed — welcome to the waitlist!';
+                console.log('[Waitlist] Code verified successfully');
+                setWaitlistView('signup');
+                showFinalSuccess(submittedName);
+            } catch (err) {
+                console.error('Verify code error:', err);
+                codeMessage.style.color = '#fb7185';
+                codeMessage.textContent = 'Verification failed. Please try again.';
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'Verify Code';
+            }
+        });
+    </script>
+</body>
+</html>

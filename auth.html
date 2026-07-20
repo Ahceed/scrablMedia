@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Join the Flow</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+        :root {
+            --accent: #D4AF37; /* The Real Lagos Gold */
+            --bg: #000000;
+            --card-bg: rgba(22, 22, 26, 0.4);
+            --border: rgba(255, 255, 255, 0.08);
+            --subtext: #888888;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        /* --- THE ATMOSPHERE (Gradient & Bubbles) --- */
+        .ambient-bg {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(212, 175, 55, 0.12) 0%, #000 70%);
+            z-index: 1;
+        }
+        #bubble-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+        }
+        /* --- THE LOGO (Fixed to Gold) --- */
+        .auth-brand-nav {
+            position: absolute;
+            top: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+        .auth-brand-nav:hover { transform: scale(1.05); }
+        .auth-brand-nav i {
+            color: var(--accent) !important;
+            width: 32px;
+            height: 32px;
+            stroke-width: 2.5px;
+            transform: rotate(-15deg);
+            filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.5));
+        }
+        .auth-brand-nav span {
+            color: #fff;
+            font-weight: 800;
+            font-size: 1.8rem;
+            letter-spacing: -1.5px;
+        }
+        /* --- THE INTERFACE CARD --- */
+        .auth-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 400px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(30px);
+            border-radius: 32px;
+            padding: 48px 40px;
+            text-align: center;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.6);
+        }
+        h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+        p.subtitle { color: var(--subtext); font-size: 0.9rem; margin-bottom: 32px; }
+        .google-btn {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .google-btn:hover { background: rgba(255,255,255,0.08); }
+        .google-logo {
+            width: 18px;
+            height: 18px;
+        }
+        .divider {
+            margin: 24px 0;
+            color: #444;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+        /* --- INPUT STYLES --- */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #fff;
+            margin-bottom: 8px;
+            margin-left: 4px;
+            opacity: 0.9;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-sizing: border-box;
+        }
+        .input-group input:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.07);
+            outline: none;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.1);
+        }
+        .input-group input::placeholder {
+            color: #555;
+            font-size: 0.85rem;
+        }
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #fff;
+            color: #000;
+            border: none;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s ease;
+        }
+        .submit-btn:hover { transform: scale(1.02); filter: brightness(0.9); }
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .option-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 18px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .option-card:hover {
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+        .option-card.selected {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: #D4AF37;
+        }
+        .step-indicator {
+            font-size: 0.7rem;
+            color: #D4AF37;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .toggle-text { margin-top: 24px; font-size: 0.85rem; color: var(--subtext); }
+        .toggle-text a { color: #fff; text-decoration: none; font-weight: 700; }
+        /* --- PASSWORD TOGGLE --- */
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrapper input {
+            padding-right: 48px;
+        }
+        .eye-toggle {
+            position: absolute;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--subtext);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            transition: color 0.3s ease;
+        }
+        .eye-toggle:hover {
+            color: var(--accent);
+        }
+        .eye-toggle i {
+            width: 20px;
+            height: 20px;
+        }
+        /* --- VERIFICATION STYLES --- */
+        .verification-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .shield-icon {
+            width: 64px;
+            height: 64px;
+            background: rgba(212, 175, 55, 0.05);
+            border: 1px solid var(--accent);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+        .otp-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        .otp-input {
+            width: 48px;
+            height: 56px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            transition: all 0.3s ease;
+        }
+        .otp-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .resend-text {
+            font-size: 0.85rem;
+            color: var(--subtext);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 16px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        .resend-text:hover {
+            color: var(--accent);
+            background: rgba(212, 175, 55, 0.05);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateY(-1px);
+        }
+        .resend-text:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* --- LOADING SCREEN STYLES --- */
+        .loading-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .loader-logo-container {
+            margin-bottom: 24px;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        .loader-logo-container i {
+            width: 64px;
+            height: 64px;
+            color: var(--accent);
+            filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.4));
+        }
+        .loader-brand {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+            color: #fff;
+        }
+        .loading-message {
+            font-size: 1rem;
+            color: var(--subtext);
+            font-weight: 500;
+            animation: fadeInOut 1.5s infinite ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        /* Error & Success Messages */
+        .error-message {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            color: #ff6b6b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .error-message.show { display: block; }
+        .success-message {
+            background: rgba(52, 168, 83, 0.1);
+            border: 1px solid rgba(52, 168, 83, 0.3);
+            color: #51cf66;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .success-message.show { display: block; }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* Password Validation */
+        #password-requirements span {
+            transition: color 0.3s ease;
+        }
+        .req-valid {
+            color: var(--accent) !important;
+            text-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+        }
+        /* Toggle Text */
+        .toggle-text {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.9rem;
+            color: var(--subtext);
+        }
+        .toggle-text a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        .toggle-text a:hover {
+            color: #fff;
+        }
+        /* --- TOAST NOTIFICATIONS --- */
+        #toast-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .scrabl-toast {
+            min-width: 320px;
+            background: rgba(11, 11, 15, 0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-left: 4px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 12px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            transform: translateX(120%);
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .scrabl-toast.show {
+            transform: translateX(0);
+        }
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            color: var(--accent);
+        }
+        .toast-content h4 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .toast-content p {
+            margin: 4px 0 0;
+            font-size: 0.85rem;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div id="toast-container"></div>
+    <div class="ambient-bg">
+        <canvas id="bubble-canvas"></canvas>
+    </div>
+    <a href="index.html" class="auth-brand-nav">
+        <i data-lucide="leaf"></i>
+        <span>scrabl.</span>
+    </a>
+    <div class="auth-card">
+        <div class="auth-badge">
+            <span>Launch mode</span>
+            <p>Fast signup, premium creator workflows, and early access to Scrabl.</p>
+        </div>
+        <!-- STEP 1: SIGN UP -->
+        <div id="step-signup">
+            <h1 id="auth-title">Create your account</h1>
+            <p class="subtitle" id="auth-subtitle">The workspace for elite creators</p>
+            <button class="google-btn">
+                <svg class="google-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continue with Google
+            </button>
+            <div class="divider">or use email</div>
+            <div id="signup-error" class="error-message"></div>
+            <form id="main-signup-form">
+                <div class="input-group" id="name-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="e.g. Alexander Scrabl">
+                </div>
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter your best creator email">
+                </div>
+                <div class="input-group">
+                    <label for="password">Security Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" placeholder="At least 8 elite characters" required>
+                        <button type="button" class="eye-toggle" onclick="togglePass('password', this)">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <div id="password-requirements" style="font-size: 0.7rem; margin-top: 8px; color: var(--subtext); display: flex; gap: 10px; flex-wrap: wrap;">
+                        <span id="req-length">● 8+ Characters</span>
+                        <span id="req-letter">● Letter</span>
+                        <span id="req-number">● Number</span>
+                        <span id="req-sign">● Symbol</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirm-password" placeholder="Repeat your elite password" required>
+                        <button type="button" class="eye-toggle" onclick="togglePass('confirm-password', this)">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                    <span id="match-error" style="font-size: 0.7rem; color: #ff4d4d; display: none; margin-top: 5px;">Passwords do not match</span>
+                </div>
+                <button type="submit" class="submit-btn" id="btn-text">Get Started</button>
+            </form>
+            <p class="toggle-text">
+                Already have an account? <a href="#" onclick="toggleAuthMode('login')">Sign in</a>
+            </p>
+        </div>
+        <!-- STEP 1.5: LOGIN -->
+        <div id="step-login" style="display: none;">
+            <h1>Welcome back</h1>
+            <p class="subtitle">Enter your credentials to continue</p>
+            <button class="google-btn">
+                <svg class="google-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continue with Google
+            </button>
+            <div class="divider">or use email</div>
+            <form id="main-login-form">
+                <div class="input-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="Enter your email" required>
+                </div>
+                <div class="input-group">
+                    <label for="login-password">Security Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                        <button type="button" class="eye-toggle" onclick="togglePass('login-password', this)">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn">Sign In</button>
+            </form>
+            <p class="toggle-text">
+                New to scrabl? <a href="#" onclick="toggleAuthMode('signup')">Create account</a>
+            </p>
+        </div>
+        <!-- STEP 2: VERIFY EMAIL -->
+        <div id="step-verify" style="display: none;">
+            <div class="verification-header">
+                <div class="shield-icon">
+                    <i data-lucide="shield"></i>
+                </div>
+                <h2>Verify your email</h2>
+                <p>We sent a code to <strong id="user-email-display">your@email.com</strong></p>
+            </div>
+            <div id="verify-error" class="error-message"></div>
+            <div id="verify-success" class="success-message"></div>
+            <div class="otp-container">
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />
+                <input type="text" class="otp-input" maxlength="1" inputmode="numeric" autocomplete="one-time-code" />
+            </div>
+            <button class="submit-btn" id="verify-btn">Verify & Create Account</button>
+            <button class="resend-text" id="resend-btn">
+                <i data-lucide="send"></i>
+                Resend code
+            </button>
+        </div>
+        <!-- STEP 3: ONBOARDING -->
+        <div id="step-onboarding" style="display: none;">
+            <div class="onboarding-header">
+                <span class="step-indicator">Step <span id="current-step">1</span> of 4</span>
+                <h2 id="onboarding-question">What brings you to the flow?</h2>
+            </div>
+            <div id="options-container" class="options-grid"></div>
+            <button id="next-onboarding" class="submit-btn" style="margin-top: 30px; display: none;">
+                Continue <i data-lucide="arrow-right" style="width:16px;"></i>
+            </button>
+        </div>
+        <!-- STEP 4: LOADING SCREEN -->
+        <div id="step-loading" style="display: none;">
+            <div class="loading-screen">
+                <div class="loader-logo-container">
+                    <i data-lucide="leaf"></i>
+                </div>
+                <div class="loader-brand">scrabl.</div>
+                <div class="loading-message">Gathering your data...</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const API_URL = 'http://localhost:5500/api/auth';
+        // Initialize Icons
+        lucide.createIcons();
+        // Helper functions
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.add('show');
+            setTimeout(() => element.classList.remove('show'), 5000);
+        }
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.classList.add('show');
+            setTimeout(() => element.classList.remove('show'), 5000);
+        }
+        function showScrablNotification(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `scrabl-toast ${type}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : 'alert-circle'}" class="toast-icon"></i>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 600);
+            }, 5000);
+        }
+        function toggleAuthMode(mode) {
+            const signup = document.getElementById('step-signup');
+            const login = document.getElementById('step-login');
+            const verify = document.getElementById('step-verify');
+            const loading = document.getElementById('step-loading');
+            signup.style.display = 'none';
+            login.style.display = 'none';
+            verify.style.display = 'none';
+            loading.style.display = 'none';
+            if (mode === 'login') {
+                login.style.display = 'block';
+                login.style.opacity = '0';
+                setTimeout(() => login.style.opacity = '1', 50);
+            } else {
+                signup.style.display = 'block';
+                signup.style.opacity = '0';
+                setTimeout(() => signup.style.opacity = '1', 50);
+            }
+        }
+        // Password validation
+        const passInput = document.getElementById('password');
+        const confirmInput = document.getElementById('confirm-password');
+        const submitBtn = document.querySelector('.submit-btn');
+        const reqs = {
+            length: document.getElementById('req-length'),
+            letter: document.getElementById('req-letter'),
+            number: document.getElementById('req-number'),
+            sign: document.getElementById('req-sign')
+        };
+        const validatePassword = () => {
+            const val = passInput.value;
+            const hasLength = val.length >= 8;
+            const hasLetter = /[a-zA-Z]/.test(val);
+            const hasNumber = /[0-9]/.test(val);
+            const hasSign = /[^a-zA-Z0-9]/.test(val);
+            const matches = val === confirmInput.value && val.length > 0;
+            reqs.length.className = hasLength ? 'req-valid' : '';
+            reqs.letter.className = hasLetter ? 'req-valid' : '';
+            reqs.number.className = hasNumber ? 'req-valid' : '';
+            reqs.sign.className = hasSign ? 'req-valid' : '';
+            document.getElementById('match-error').style.display = (confirmInput.value.length > 0 && !matches) ? 'block' : 'none';
+            submitBtn.disabled = !(hasLength && hasLetter && hasNumber && hasSign && matches);
+        };
+        passInput.addEventListener('input', validatePassword);
+        confirmInput.addEventListener('input', validatePassword);
+        submitBtn.disabled = true;
+        function togglePass(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            icon.setAttribute('data-lucide', isPass ? 'eye-off' : 'eye');
+            lucide.createIcons();
+        }
+        // Bubble animation
+        const canvas = document.getElementById('bubble-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 100;
+                this.size = Math.random() * 80 + 20;
+                this.speed = Math.random() * 0.5 + 0.2;
+                this.opacity = Math.random() * 0.15;
+            }
+            update() {
+                this.y -= this.speed;
+                if (this.y < -100) this.reset();
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+                ctx.fill();
+                ctx.strokeStyle = `rgba(212, 175, 55, 0.05)`;
+                ctx.stroke();
+            }
+        }
+        function createParticles() {
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle());
+            }
+        }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        createParticles();
+        animate();
+        // Form submissions
+        const signupForm = document.getElementById('main-signup-form');
+        const stepSignup = document.getElementById('step-signup');
+        const stepVerify = document.getElementById('step-verify');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const emailDisplay = document.getElementById('user-email-display');
+        const signupBtn = document.getElementById('btn-text');
+        let currentEmail = '';
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passInput.value;
+            if (!name) {
+                showScrablNotification('Missing Information', 'Please enter your name', 'error');
+                return;
+            }
+            if (!email) {
+                showScrablNotification('Missing Information', 'Please enter your email', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showScrablNotification('Password Too Short', 'Password must be at least 8 characters', 'error');
+                return;
+            }
+            signupBtn.disabled = true;
+            signupBtn.textContent = 'Sending code...';
+            try {
+                const response = await fetch(`${API_URL}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showError('signup-error', data.error || 'Signup failed');
+                    signupBtn.disabled = false;
+                    signupBtn.textContent = 'Get Started';
+                    return;
+                }
+                currentEmail = email;
+                emailDisplay.textContent = email;
+                stepSignup.style.opacity = '0';
+                setTimeout(() => {
+                    stepSignup.style.display = 'none';
+                    stepVerify.style.display = 'block';
+                    stepVerify.style.opacity = '1';
+                    lucide.createIcons();
+                    document.querySelector('.otp-input').focus();
+                    showSuccess('verify-success', 'Verification code sent to your email.');
+                }, 300);
+            } catch (error) {
+                showScrablNotification('Connection Error', 'Network error. Check that backend is running on localhost:5000', 'error');
+                signupBtn.disabled = false;
+                signupBtn.textContent = 'Get Started';
+            }
+        });
+        const loginForm = document.getElementById('main-login-form');
+        const loginBtn = loginForm.querySelector('.submit-btn');
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            if (!email) {
+                showScrablNotification('Missing Information', 'Please enter your email', 'error');
+                return;
+            }
+            if (!password) {
+                showScrablNotification('Missing Information', 'Please enter your password', 'error');
+                return;
+            }
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Signing in...';
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showScrablNotification('Login Failed', data.error || 'Invalid credentials', 'error');
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Sign In';
+                    return;
+                }
+                showScrablNotification('Welcome Back!', `Successfully signed into your elite workspace, ${data.user.name}!`, 'success');
+                localStorage.setItem('scrabl_user', JSON.stringify({
+                    name: data.user.name,
+                    email: data.user.email,
+                    createdAt: data.user.createdAt
+                }));
+                setTimeout(() => startLoadingSequence(), 1500);
+            } catch (error) {
+                showScrablNotification('Connection Error', 'Network error. Check backend connection.', 'error');
+                loginBtn.disabled = false;
+                loginBtn.textContent = 'Sign In';
+            }
+        });
+        const otpInputs = document.querySelectorAll('.otp-input');
+
+        function initOtpNavigation() {
+            otpInputs.forEach((input, index) => {
+                input.addEventListener('input', (event) => {
+                    const value = event.target.value.replace(/[^0-9]/g, '');
+                    const digit = value.slice(0, 1);
+                    event.target.value = digit;
+                    if (digit && index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                });
+
+                input.addEventListener('keydown', (event) => {
+                    if (event.key === 'Backspace' && !event.target.value && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                });
+            });
+        }
+
+        initOtpNavigation();
+
+        const resendBtn = document.getElementById('resend-btn');
+        resendBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            resendBtn.disabled = true;
+            resendBtn.innerHTML = '<i data-lucide="send"></i> Sending...';
+            lucide.createIcons();
+            try {
+                const response = await fetch(`${API_URL}/resend`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: currentEmail })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showScrablNotification('Resend Failed', data.error || 'Failed to resend code', 'error');
+                    resendBtn.disabled = false;
+                    resendBtn.innerHTML = '<i data-lucide="send"></i> Resend code';
+                    lucide.createIcons();
+                    return;
+                }
+                showSuccess('verify-success', 'New code sent to your email!');
+                const otpInputs = document.querySelectorAll('.otp-input');
+                otpInputs.forEach(input => input.value = '');
+                otpInputs[0].focus();
+                let cooldown = 60;
+                const cooldownInterval = setInterval(() => {
+                    cooldown--;
+                    resendBtn.innerHTML = `<i data-lucide="send"></i> Resend in ${cooldown}s`;
+                    lucide.createIcons();
+                    if (cooldown === 0) {
+                        clearInterval(cooldownInterval);
+                        resendBtn.disabled = false;
+                        resendBtn.innerHTML = '<i data-lucide="send"></i> Resend code';
+                        lucide.createIcons();
+                    }
+                }, 1000);
+            } catch (error) {
+                showScrablNotification('Connection Error', 'Network error. Check backend connection.', 'error');
+                resendBtn.disabled = false;
+                resendBtn.innerHTML = '<i data-lucide="send"></i> Resend code';
+                lucide.createIcons();
+            }
+        });
+        const originalVerifyBtn = document.getElementById('verify-btn');
+        originalVerifyBtn.addEventListener('click', async () => {
+            const otpInputs = document.querySelectorAll('.otp-input');
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+            if (otp.length !== 6) {
+                showError('verify-error', 'Please enter all 6 digits');
+                return;
+            }
+            originalVerifyBtn.disabled = true;
+            originalVerifyBtn.textContent = 'Verifying...';
+            try {
+                const response = await fetch(`${API_URL}/verify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: currentEmail, otp })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    showScrablNotification('Verification Failed', data.error || 'Verification failed', 'error');
+                    originalVerifyBtn.disabled = false;
+                    originalVerifyBtn.textContent = 'Verify & Create Account';
+                    return;
+                }
+                showScrablNotification('Verification Successful!', 'Welcome to Scrabl, ' + data.user.name + '! Let’s capture your vibe first.');
+                localStorage.setItem('scrabl_user', JSON.stringify({
+                    name: data.user.name,
+                    email: data.user.email,
+                    createdAt: data.user.createdAt
+                }));
+                setTimeout(() => startOnboarding(), 800);
+            } catch (error) {
+                showScrablNotification('Connection Error', 'Network error. Check backend connection.', 'error');
+                originalVerifyBtn.disabled = false;
+                originalVerifyBtn.textContent = 'Verify & Create Account';
+            }
+        });
+        const onboardingData = [
+            { q: "What brings you to the flow?", options: ["Scaling my reach", "Content efficiency", "AI Exploration", "Just curious"] },
+            { q: "What kind of creator are you?", options: ["Short-form Video", "Long-form Writer", "Visual Artist", "Digital Brand"] },
+            { q: "Where is your main audience?", options: ["TikTok", "Instagram", "X (Twitter)", "YouTube"] },
+            { q: "What is your niche?", options: ["Tech & Dev", "Lifestyle & Vlogs", "Finance & Trading", "Education"] }
+        ];
+        let currentStep = 0;
+        let userPreferences = {};
+        let selectedOption = null;
+        const nextOnboardingBtn = document.getElementById('next-onboarding');
+        nextOnboardingBtn.addEventListener('click', () => {
+            if (!selectedOption) return;
+            if (currentStep < onboardingData.length - 1) {
+                currentStep++;
+                renderStep();
+            } else {
+                sendPreferencesToBackend();
+            }
+        });
+        function startOnboarding() {
+            document.getElementById('step-verify').style.display = 'none';
+            document.getElementById('step-onboarding').style.display = 'block';
+            currentStep = 0;
+            selectedOption = null;
+            renderStep();
+        }
+        function renderStep() {
+            const data = onboardingData[currentStep];
+            document.getElementById('onboarding-question').innerText = data.q;
+            document.getElementById('current-step').innerText = currentStep + 1;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            selectedOption = userPreferences[currentStep] || null;
+            data.options.forEach(option => {
+                const div = document.createElement('div');
+                div.className = 'option-card';
+                if (userPreferences[currentStep] === option) {
+                    div.classList.add('selected');
+                    nextOnboardingBtn.style.display = 'inline-flex';
+                }
+                div.innerHTML = `<span>${option}</span><i data-lucide="circle" style="width:16px;"></i>`;
+                div.onclick = () => selectOption(option, div);
+                container.appendChild(div);
+            });
+            nextOnboardingBtn.style.display = selectedOption ? 'inline-flex' : 'none';
+            nextOnboardingBtn.innerHTML = currentStep < onboardingData.length - 1 ? 'Continue <i data-lucide="arrow-right" style="width:16px;"></i>' : 'Finish <i data-lucide="arrow-right" style="width:16px;"></i>';
+            lucide.createIcons();
+        }
+        function selectOption(val, element) {
+            document.querySelectorAll('.option-card').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            userPreferences[currentStep] = val;
+            selectedOption = val;
+            nextOnboardingBtn.style.display = 'inline-flex';
+            setTimeout(() => {
+                if (currentStep < onboardingData.length - 1) {
+                    currentStep++;
+                    renderStep();
+                } else {
+                    sendPreferencesToBackend();
+                }
+            }, 600);
+        }
+        async function sendPreferencesToBackend() {
+            try {
+                const preferencesData = {
+                    goal: userPreferences[0],
+                    creatorType: userPreferences[1],
+                    audience: userPreferences[2],
+                    niche: userPreferences[3]
+                };
+                const response = await fetch('http://localhost:5000/api/user/preferences', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: currentEmail, preferences: preferencesData })
+                });
+                if (!response.ok) {
+                    console.error('Failed to save preferences to backend');
+                }
+                localStorage.setItem('scrabl_preferences', JSON.stringify(preferencesData));
+                startLoadingSequence();
+            } catch (error) {
+                console.error('Error sending preferences:', error);
+                startLoadingSequence();
+            }
+        }
+        function startLoadingSequence() {
+            document.getElementById('step-onboarding').style.display = 'none';
+            document.getElementById('step-login').style.display = 'none';
+            const loadingStep = document.getElementById('step-loading');
+            loadingStep.style.display = 'block';
+            loadingStep.style.opacity = '0';
+            setTimeout(() => loadingStep.style.opacity = '1', 50);
+            lucide.createIcons();
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 2500);
+        }
+    </script>
+</body>
+</html>

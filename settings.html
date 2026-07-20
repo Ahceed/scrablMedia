@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Settings</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --accent: #D4AF37; /* Lagos Gold */
+            --bg: #050507;
+            --panel: #0a0a0c;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --sidebar-expanded: 260px;
+            --sidebar-collapsed: 80px;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { margin: 0; background: var(--bg); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR SYSTEM (SYNCED) --- */
+        nav.sidebar {
+            width: var(--sidebar-expanded);
+            border-right: 1px solid var(--border);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1000;
+        }
+        nav.sidebar.collapsed { width: var(--sidebar-collapsed); padding: 40px 0; align-items: center; }
+
+        .collapse-toggle {
+            position: absolute; top: 44px; right: -12px; width: 24px; height: 24px;
+            background: var(--accent); color: #000; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); z-index: 1002;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; text-decoration: none; color: inherit; width: 100%; padding-left: 10px; }
+        .brand i { color: var(--accent); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4)); }
+        .brand span { font-weight: 800; font-size: 1.5rem; letter-spacing: -1.2px; transition: opacity 0.2s; }
+        .sidebar.collapsed .brand span { opacity: 0; display: none; }
+
+        .nav-links { flex: 1; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
+            color: #666; text-decoration: none; transition: var(--transition); position: relative;
+        }
+        .nav-item.active { background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+        .nav-item:hover:not(.active) { color: #fff; background: var(--glass); }
+        .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; width: 48px; margin: 0 auto; }
+        .sidebar.collapsed .nav-item span { display: none; }
+
+        .nav-separator { height: 1px; background: var(--border); margin: 20px 15px; width: calc(100% - 30px); }
+        .sidebar.collapsed .nav-separator { width: 30px; margin: 20px auto; }
+
+        .tooltip {
+            position: absolute; left: 100%; margin-left: 20px; background: var(--accent); color: #000;
+            padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+            opacity: 0; pointer-events: none; transition: 0.2s; white-space: nowrap; z-index: 1001;
+        }
+        .sidebar.collapsed .nav-item:hover .tooltip { opacity: 1; margin-left: 12px; }
+
+        .profile-card { background: var(--glass); border: 1px solid var(--border); padding: 16px; border-radius: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 12px; transition: var(--transition); }
+        .sidebar.collapsed .profile-card { background: transparent; border: none; padding: 0; align-items: center; }
+
+        .avatar-container { position: relative; width: fit-content; }
+        .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: #1a1a1a; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+        .sidebar.collapsed .avatar-circle { width: 48px; height: 48px; border-color: var(--accent); }
+        .active-pulse { position: absolute; bottom: 2px; right: 2px; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; border: 2px solid #000; }
+        .active-pulse::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--accent); animation: gold-pulse 2s infinite; }
+        @keyframes gold-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+
+        .user-info h4 { margin: 0; font-size: 0.9rem; font-weight: 800; color: #fff; }
+        .user-info p { margin: 2px 0 0; font-size: 0.7rem; color: #555; }
+        .upgrade-btn { width: 100%; padding: 10px; background: var(--accent); border: none; border-radius: 10px; font-weight: 800; font-size: 0.75rem; cursor: pointer; color: #000; }
+        .sidebar.collapsed .user-info, .sidebar.collapsed .upgrade-btn { display: none; }
+
+
+        /* --- MAIN SETTINGS CONTENT --- */
+        main.content { flex: 1; overflow-y: auto; padding: 40px 60px; background: radial-gradient(circle at top right, rgba(212, 175, 55, 0.05), transparent 600px); }
+        
+        .settings-container { max-width: 900px; margin: 0 auto; padding-bottom: 100px; }
+        
+        header.settings-header { margin-bottom: 40px; }
+        header.settings-header h1 { font-size: 2.2rem; font-weight: 800; margin: 0; letter-spacing: -1.5px; }
+        header.settings-header p { color: #666; margin: 6px 0 0; font-size: 1rem; }
+ 
+        .settings-section {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 24px;
+            transition: var(--transition);
+        }
+        .settings-section:hover { border-color: rgba(255,255,255,0.12); }
+        
+        .section-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+        .section-title i { color: var(--accent); width: 20px; }
+ 
+        /* PROFILE SECTION */
+        .profile-flex { display: flex; align-items: center; gap: 24px; }
+        .profile-avatar-large { width: 80px; height: 80px; border-radius: 50%; background: #1a1a1a; border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+        .profile-details h3 { margin: 0; font-size: 1.2rem; }
+        .profile-details p { margin: 4px 0 12px; color: #555; font-size: 0.9rem; }
+        
+        .btn-action { background: var(--glass); border: 1px solid var(--border); color: #fff; padding: 8px 20px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: 0.3s; }
+        .btn-action:hover { background: var(--border); border-color: #444; }
+ 
+        /* USAGE STATS */
+        .usage-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .usage-card {
+            background: #000; border: 1px solid var(--border); border-radius: 16px;
+            padding: 20px; display: flex; flex-direction: column;
+        }
+        .usage-label { font-size: 0.8rem; color: #666; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 12px; }
+        .usage-value { font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+        .usage-subtext { font-size: 0.75rem; color: #555; }
+ 
+        .progress-bar {
+            width: 100%; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-top: 12px;
+        }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), rgba(212,175,55,0.5)); border-radius: 3px; transition: width 0.3s; }
+ 
+        /* CONNECTED PLATFORMS */
+        .platform-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .platform-card {
+            background: #000; border: 1px solid var(--border); border-radius: 16px;
+            padding: 20px; text-align: center; cursor: pointer; transition: var(--transition);
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        }
+        .platform-card:hover { border-color: var(--accent); background: rgba(212, 175, 55, 0.02); }
+        .platform-card.connected { border-color: var(--accent); background: rgba(212, 175, 55, 0.1); }
+        .platform-icon { font-size: 1.3rem; }
+        .platform-name { font-weight: 700; font-size: 0.95rem; }
+        .platform-status { font-size: 0.75rem; color: #555; }
+        .platform-card.connected .platform-status { color: var(--accent); font-weight: 600; }
+        .platform-btn { background: var(--glass); border: 1px solid var(--border); color: #fff; padding: 6px 14px; border-radius: 8px; font-weight: 600; font-size: 0.7rem; cursor: pointer; margin-top: auto; }
+        .platform-card.connected .platform-btn { background: var(--accent); color: #000; }
+ 
+        /* TOGGLES */
+        .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .toggle-row:last-child { border: none; }
+        .toggle-info h4 { margin: 0; font-size: 0.95rem; font-weight: 700; }
+        .toggle-info p { margin: 4px 0 0; font-size: 0.75rem; color: #555; line-height: 1.4; }
+ 
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider-toggle { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #1a1a1a; transition: .4s; border-radius: 34px; border: 1px solid var(--border); }
+        .slider-toggle:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: #666; transition: .4s; border-radius: 50%; }
+        input:checked + .slider-toggle { background-color: rgba(212, 175, 55, 0.2); border-color: var(--accent); }
+        input:checked + .slider-toggle:before { transform: translateX(20px); background-color: var(--accent); box-shadow: 0 0 10px var(--accent); }
+ 
+        /* SUBSCRIPTION CARD */
+        .sub-card {
+            background: #000; border: 1px solid var(--accent); border-radius: 16px;
+            padding: 20px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .sub-card h3 { margin: 0; }
+        .plan-badge { background: var(--accent); color: #000; font-weight: 700; font-size: 0.7rem; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
+ 
+        .btn-gold {
+            background: var(--accent); color: #000; border: none; padding: 12px 28px;
+            border-radius: 12px; font-weight: 800; cursor: pointer; transition: var(--transition);
+        }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3); }
+ 
+        .btn-danger { background: rgba(231, 76, 60, 0.1); border: 1px solid rgba(231, 76, 60, 0.3); color: #e74c3c; padding: 8px 20px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer; transition: 0.3s; }
+        .btn-danger:hover { background: rgba(231, 76, 60, 0.2); border-color: rgba(231, 76, 60, 0.5); }
+ 
+        /* SAVE FLOATER */
+        .save-floater {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--accent); color: #000; padding: 14px 28px;
+            border-radius: 12px; font-weight: 800; cursor: pointer;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3);
+            opacity: 0; pointer-events: none;
+            transition: var(--transition); z-index: 999;
+        }
+        .save-floater.visible { opacity: 1; pointer-events: all; }
+        .save-floater:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar" id="sidebar">
+        <button class="collapse-toggle" onclick="toggleSidebar()">
+            <i data-lucide="chevron-left" id="toggle-icon"></i>
+        </button>
+
+        <a href="dashboard.html" class="brand">
+            <i data-lucide="leaf"></i>
+            <span>scrabl.</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-item">
+                <i data-lucide="home"></i> <span>Home</span>
+                <div class="tooltip">Home</div>
+            </a>
+            <a href="studio.html" class="nav-item">
+                <i data-lucide="sparkles"></i> <span>Studio</span>
+                <div class="tooltip">Studio</div>
+            </a>
+            <a href="vault.html" class="nav-item">
+                <i data-lucide="archive"></i> <span>Vault</span>
+                <div class="tooltip">Vault</div>
+            </a>
+            <a href="insights.html" class="nav-item">
+                <i data-lucide="bar-chart-2"></i> <span>Insights</span>
+                <div class="tooltip">Insights</div>
+            </a>
+            <a href="alerts.html" class="nav-item">
+                <i data-lucide="bell"></i> <span>Alerts</span>
+                <div class="tooltip">Alerts</div>
+            </a>
+
+            <div class="nav-separator"></div>
+
+            <a href="projects.html" class="nav-item">
+                <i data-lucide="folder-kanban"></i> <span>Projects</span>
+                <div class="tooltip">Projects</div>
+            </a>
+            <a href="settings.html" class="nav-item active">
+                <i data-lucide="settings"></i> <span>Settings</span>
+                <div class="tooltip">Settings</div>
+            </a>
+        </div>
+
+        <div class="profile-card">
+            <div class="avatar-container">
+                <div class="avatar-circle" id="avatar-circle">??</div>
+                <div class="active-pulse"></div>
+            </div>
+            <div class="user-info">
+                <h4 id="user-display-name">Loading...</h4>
+                <p id="user-display-handle">@user</p>
+            </div>
+            <button class="upgrade-btn">Upgrade</button>
+        </div>
+    </nav>
+
+
+ <main class="content">
+        <div class="settings-container">
+            <header class="settings-header">
+                <h1>Settings</h1>
+                <p>Manage your account, usage, and connected platforms.</p>
+            </header>
+ 
+            <!-- PROFILE SECTION -->
+            <section class="settings-section">
+                <div class="section-title"><i data-lucide="user"></i> Profile</div>
+                <div class="profile-flex">
+                    <div class="profile-avatar-large" id="avatar-large">??</div>
+                    <div class="profile-details" style="flex: 1;">
+                        <h3 id="profile-name">Loading...</h3>
+                        <p id="profile-email">user@scrabl.ai</p>
+                        <p style="color: #666; font-size: 0.8rem;">Member since 2026</p>
+                    </div>
+                    <button class="btn-action" onclick="logAction('Edit Profile')">Edit Profile</button>
+                </div>
+            </section>
+ 
+            <!-- USAGE STATS -->
+            <section class="settings-section">
+                <div class="section-title"><i data-lucide="zap"></i> Monthly Usage</div>
+                <div class="usage-grid">
+                    <div class="usage-card">
+                        <div class="usage-label">Generations Used</div>
+                        <div class="usage-value" id="usage-count">24</div>
+                        <div class="usage-subtext">of 100 per month (Free tier)</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="usage-progress" style="width: 24%"></div>
+                        </div>
+                    </div>
+                    <div class="usage-card">
+                        <div class="usage-label">API Calls</div>
+                        <div class="usage-value" id="api-count">156</div>
+                        <div class="usage-subtext">of 1,500 per day (Gemini)</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="api-progress" style="width: 10%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+ 
+            <!-- CONNECTED PLATFORMS -->
+            <section class="settings-section">
+                <div class="section-title"><i data-lucide="link-2"></i> Connected Platforms</div>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 20px;">Connect your social media to unlock analytics and direct publishing.</p>
+                <div class="platform-grid">
+                    <div class="platform-card" onclick="connectPlatform(this, 'tiktok')">
+                        <div class="platform-icon">🎵</div>
+                        <div class="platform-name">TikTok</div>
+                        <div class="platform-status">Not connected</div>
+                        <button class="platform-btn" onclick="event.stopPropagation()">Connect</button>
+                    </div>
+                    <div class="platform-card connected" onclick="connectPlatform(this, 'instagram')">
+                        <div class="platform-icon">📷</div>
+                        <div class="platform-name">Instagram</div>
+                        <div class="platform-status">@username_s</div>
+                        <button class="platform-btn" onclick="event.stopPropagation()">Disconnect</button>
+                    </div>
+                    <div class="platform-card" onclick="connectPlatform(this, 'youtube')">
+                        <div class="platform-icon">▶️</div>
+                        <div class="platform-name">YouTube</div>
+                        <div class="platform-status">Not connected</div>
+                        <button class="platform-btn" onclick="event.stopPropagation()">Connect</button>
+                    </div>
+                    <div class="platform-card" onclick="connectPlatform(this, 'twitter')">
+                        <div class="platform-icon">𝕏</div>
+                        <div class="platform-name">Twitter/X</div>
+                        <div class="platform-status">Not connected</div>
+                        <button class="platform-btn" onclick="event.stopPropagation()">Connect</button>
+                    </div>
+                </div>
+            </section>
+ 
+            <!-- NOTIFICATIONS -->
+            <section class="settings-section">
+                <div class="section-title"><i data-lucide="bell"></i> Notifications</div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Generation Complete</h4>
+                        <p>Notify when AI finishes creating content</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" checked onchange="triggerChange()"><span class="slider-toggle"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Trending Alerts</h4>
+                        <p>Get notified about viral opportunities in your niche</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" checked onchange="triggerChange()"><span class="slider-toggle"></span></label>
+                </div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <h4>Weekly Digest</h4>
+                        <p>Summarized performance stats every Monday</p>
+                    </div>
+                    <label class="switch"><input type="checkbox" onchange="triggerChange()"><span class="slider-toggle"></span></label>
+                </div>
+            </section>
+ 
+            <!-- SUBSCRIPTION -->
+            <section class="settings-section">
+                <div class="section-title"><i data-lucide="credit-card"></i> Subscription</div>
+                <div class="sub-card">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                            <h3 style="margin:0">Free Plan</h3>
+                            <span class="plan-badge">Standard</span>
+                        </div>
+                        <p style="color:#555; font-size:0.85rem; margin:0">100 generations/month • Lagos Gold theme • Email support</p>
+                    </div>
+                    <button class="btn-gold" onclick="logAction('Upgrade Click')">Upgrade to Pro</button>
+                </div>
+            </section>
+ 
+            <!-- SECURITY & ACCOUNT -->
+            <section class="settings-section" style="border-color: rgba(231, 76, 60, 0.1);">
+                <div class="section-title"><i data-lucide="shield-check"></i> Security & Account</div>
+                <div style="display:flex; gap:15px">
+                    <button class="btn-action" onclick="logAction('Change Password')">Change Password</button>
+                    <button class="btn-danger" onclick="logAction('Logout')">Logout</button>
+                </div>
+            </section>
+        </div>
+    </main>
+ 
+    <div class="save-floater" id="save-floater" onclick="saveChanges()">
+        <i data-lucide="save"></i>
+        Save Changes
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const icon = document.getElementById('toggle-icon');
+            sidebar.classList.toggle('collapsed');
+            icon.setAttribute('data-lucide', sidebar.classList.contains('collapsed') ? 'chevron-right' : 'chevron-left');
+            lucide.createIcons();
+        }
+ 
+        function triggerChange() {
+            document.getElementById('save-floater').classList.add('visible');
+        }
+ 
+        function saveChanges() {
+            console.log("Saving settings...");
+            const btn = document.getElementById('save-floater');
+            btn.innerHTML = '<i data-lucide="loader-2" class="spin"></i> Saving...';
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                btn.classList.remove('visible');
+                setTimeout(() => {
+                    btn.innerHTML = '<i data-lucide="save"></i> Save Changes';
+                    lucide.createIcons();
+                }, 500);
+            }, 1500);
+        }
+ 
+        function connectPlatform(el, platform) {
+            if (el.classList.contains('connected')) {
+                el.classList.remove('connected');
+                el.querySelector('.platform-status').textContent = 'Not connected';
+                el.querySelector('.platform-btn').textContent = 'Connect';
+                console.log(`Disconnected ${platform}`);
+            } else {
+                el.classList.add('connected');
+                el.querySelector('.platform-status').textContent = '@username_s';
+                el.querySelector('.platform-btn').textContent = 'Disconnect';
+                console.log(`Connected ${platform}`);
+            }
+            triggerChange();
+        }
+ 
+        function logAction(action) {
+            console.log(`User Action: ${action}`);
+            if(action === 'Logout') alert('Logging out of SCRABL...');
+        }
+ 
+        function syncUser() {
+            const userData = localStorage.getItem('scrabl_user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                
+                document.getElementById('user-display-name').textContent = user.name;
+                document.getElementById('avatar-circle').textContent = user.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                document.getElementById('profile-name').textContent = user.name;
+                document.getElementById('avatar-large').textContent = user.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+                document.getElementById('profile-email').textContent = `${user.name.split(' ')[0].toLowerCase()}@scrabl.ai`;
+            }
+        }
+ 
+        window.onload = () => {
+            syncUser();
+            lucide.createIcons();
+        };
+ 
+        const style = document.createElement('style');
+        style.innerHTML = `@keyframes spin { from {transform:rotate(0deg);} to {transform:rotate(360deg);} } .spin { animation: spin 1s linear infinite; }`;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Craft Influence</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile-responsive.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- === FLOATING PARTICLES BACKGROUND === -->
+  <div class="floating-particles" id="particles"></div>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="logo auth-brand">
+        <i data-lucide="leaf" class="logo-icon-vegan"></i>
+        scrabl<span>.</span>
+      </a>
+      
+      <div class="nav-links">
+        <a href="#features">Solutions</a>
+        <a href="#waitlist">Use cases</a>
+        <a href="#blogs">Blogs</a>
+        <div class="dropdown">
+          <button class="dropdown-btn">Categories <i data-lucide="chevron-down"></i></button>
+          <div class="dropdown-content">
+            <a href="#testimonials">Why Scrabl</a>
+            <a href="#faqs">Support</a>
+          </div>
+        </div>
+      </div>
+
+    <div class="hamburger" onclick="this.classList.toggle('active'); document.querySelector('.nav-links').classList.toggle('mobile-open')">
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+      <div class="nav-auth">
+        <a href="waitlist.html" class="login-link">Join Waitlist</a>
+        <a href="waitlist.html" class="signup-btn">Reserve Spot</a>
+      </div>
+    </div>
+  </nav>
+
+
+    <header class="hero">
+        <div class="hero-badge reveal" data-reveal>Early launch</div>
+        <h1 class="reveal-text reveal" data-reveal>Go Higher, Go Viral <br> Without Stress<span style="color: var(--accent);">.</span></h1>
+        <p class="reveal" data-reveal>Get a stress free experience while making social <br> posts on your social media handle</p>
+        
+        <div class="hero-actions">
+            <a href="waitlist.html" class="cta-massive" data-reveal style="text-decoration:none; display:inline-flex; justify-content:center; align-items:center;">Join the Waitlist</a>
+            <a href="waitlist.html" class="cta-secondary" data-reveal style="text-decoration:none; display:inline-flex; justify-content:center; align-items:center;">See it in action</a>
+        </div>
+
+        <div class="hero-visual" data-reveal>
+  <div class="mac-window" id="process-window">
+
+    <!-- Top bar -->
+    <div class="mac-topbar reveal">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+    </div>
+
+    <!-- Content -->
+    <div class="mac-content reveal">
+
+      <h2 class="scrabl-title reveal">How It Works</h2>
+
+      <div class="mac-grid reveal">
+
+        <!-- STEP 1 -->
+        <div class="mac-card reveal" data-step="1">
+          <h4>Step 1 – Raw Footage</h4>
+          <p>Upload videos, images, or ideas. Instantly stored and ready for processing.</p>
+        </div>
+
+        <!-- STEP 2 (Scrabbling) -->
+        <div class="mac-card" data-step="2">
+          <h4>Step 2 – Scrabbling</h4>
+
+          <div class="ai-status">
+            <span class="dot-live"></span>
+            <span class="typing-text" id="typing-text">Processing your magic...</span>
+          </div>
+
+        </div>
+
+        <!-- STEP 3 -->
+        <div class="mac-card full reveal" data-step="3">
+          <h4>Step 3 – Viral Reel</h4>
+          <p>Get a polished, ready-to-post viral content package instantly.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+    </header>
+    
+<!--Features section-->
+   <section id="features" class="offset-section expanded-view">
+    <div class="offset-header reveal" data-reveal>
+        <div class="features-badge-container">
+            <span class="features-badge">Core Solutions</span>
+        </div>
+        <h2 class="offset-title">Scrabl<span style="color: var(--accent);">.</span> makes <br> the critical <br> thinking effortless<span style="color: var(--accent);">.</span></h2>
+        <p class="offset-description">Generate captions, hooks, hashtags, and descriptions in seconds. Optimized for every platform. No more writer's block.</p>
+    </div>
+
+    <div class="offset-content">
+        <div class="industrial-grid broad-layout">
+            
+            <div class="feature-item reveal" data-reveal data-stagger-1>
+                <div class="feature-top">
+                    <div class="solution-icon-wrapper">
+                        <i data-lucide="box" class="solution-icon"></i>
+                    </div>
+                    <h3>All-in-one solution</h3>
+                </div>
+                <p>Generate platform-optimized content instantly. Copy variations, paste to your platforms.</p>
+            </div>
+
+            <div class="feature-item reveal" data-reveal data-stagger-2>
+                <div class="feature-top">
+                    <div class="solution-icon-wrapper">
+                        <i data-lucide="zap" class="solution-icon"></i>
+                    </div>
+                    <h3>Removes friction</h3>
+                </div>
+                <p>Eliminate the stress of manual hashtags, taglines, or descriptions. Focus only on your vision.</p>
+            </div>
+
+            <div class="feature-item reveal" data-reveal data-stagger-3>
+                <div class="feature-top">
+                    <div class="solution-icon-wrapper">
+                        <i data-lucide="maximize" class="solution-icon"></i>
+                    </div>
+                    <h3>Scalable Formats</h3>
+                </div>
+                <p>Whether it is video, images, or design mockups, Scrabl. adapts to every creator's specific needs.</p>
+            </div>
+
+            <div class="feature-item reveal" data-reveal data-stagger-4>
+                <div class="feature-top">
+                    <div class="solution-icon-wrapper">
+                        <i data-lucide="clock" class="solution-icon"></i>
+                    </div>
+                    <h3>Clear ROI</h3>
+                </div>
+                <p>Save hours per content cycle. Reclaim your creative time while maintaining a viral presence.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section id="waitlist" class="use-cases-section">
+    <div class="use-cases-header reveal">
+        <div class="features-badge-container">
+            <span class="features-badge">Use Cases</span>
+        </div>
+        <h2 class="use-cases-title">A tool for Content creators and <br>Influencers<span>.</span></h2>
+        <p class="use-cases-description">
+            Scrabl. turns your raw footage into ready-to-post viral assets. 
+            From optimized hashtags, captions, descriptions and so on, to a ready to post output and expert advice.
+        </p>
+    </div>
+
+    <div class="use-cases-grid">
+        <div class="case-card glass-panel reveal">
+            <div class="use-case-icon-wrapper">
+                <i data-lucide="video" class="use-case-icon"></i>
+            </div>
+            <h3>Viral TikTok Creators</h3>
+            <p>Find trending hooks, title ideas, descriptions and hashtag sets fast to stay ahead of the algorithm.</p>
+        </div>
+
+        <div class="case-card glass-panel reveal" style="transition-delay: 0.1s;">
+            <div class="use-case-icon-wrapper">
+                <i data-lucide="layers" class="use-case-icon"></i>
+            </div>
+            <h3>X tweet writers</h3>
+            <p>With scrabl all you need is copy and paste. Create viral tweets instantly. Build consistency and scale growth.</p>
+        </div>
+
+        <div class="case-card glass-panel reveal" style="transition-delay: 0.2s;">
+            <div class="use-case-icon-wrapper">
+                <i data-lucide="zap" class="use-case-icon"></i>
+            </div>
+            <h3>Newsletter Writers</h3>
+            <p>Break news faster. Generate hot takes, hooks, and post script instantly. Stay ahead of the narrative.</p>
+        </div>
+
+        <div class="case-card glass-panel reveal" style="transition-delay: 0.3s;">
+            <div class="use-case-icon-wrapper">
+                <i data-lucide="bot" class="use-case-icon"></i>
+            </div>
+            <h3>Solo Creators</h3>
+            <p>Get AI coaching, posting guidance, and idea sparks tailored to your unique brand voice.</p>
+        </div>
+    </div>
+
+    <div class="use-cases-footer reveal">
+        <a href="waitlist.html" class="cta-massive" style="text-decoration: none;">Join the Waitlist</a>
+    </div>
+</section>
+
+<section id="testimonials" class="testimonials-section reveal">
+    <div class="testimonials-header reveal">
+        <div class="features-badge-container reveal">
+            <span class="features-badge reveal">Why Scrabl</span>
+        </div>
+        <h2 class="testimonials-title">Built for the grind of <br> posting, every day<span>.</span></h2>
+        <p class="testimonials-description">
+            Every creator and ghostwriter we spoke to said the same thing: writing captions, hooks, and hashtags eats hours they don't have. So we built Scrabl to fix exactly that — one upload, ready-to-post output, in seconds.
+        </p>
+    </div>
+
+    <div class="testimonials-grid reveal">
+        <div class="testi-card glass-panel">
+            <i data-lucide="upload" class="solution-icon" style="margin-bottom: 20px;"></i>
+            <p class="quote" style="font-style: normal;">Upload your raw footage, screenshot, or idea. No formatting, no prep needed.</p>
+            <div class="creator-info">
+                <strong>Step 1</strong>
+                <span>Upload</span>
+            </div>
+        </div>
+
+        <div class="testi-card glass-panel reveal">
+            <i data-lucide="sparkles" class="solution-icon" style="margin-bottom: 20px;"></i>
+            <p class="quote" style="font-style: normal;">Scrabl generates captions, hooks, hashtags, and descriptions optimized for your niche.</p>
+            <div class="creator-info">
+                <strong>Step 2</strong>
+                <span>Generate</span>
+            </div>
+        </div>
+
+        <div class="testi-card glass-panel reveal">
+            <i data-lucide="mouse-pointer-click" class="solution-icon" style="margin-bottom: 20px;"></i>
+            <p class="quote" style="font-style: normal;">Pick the variation that fits your voice. Copy it in one click, no rewriting.</p>
+            <div class="creator-info">
+                <strong>Step 3</strong>
+                <span>Choose</span>
+            </div>
+        </div>
+
+        <div class="testi-card glass-panel reveal">
+            <i data-lucide="rocket" class="solution-icon" style="margin-bottom: 20px;"></i>
+            <p class="quote" style="font-style: normal;">Paste it to your platform of choice and post. Scrabl handles the writing, you handle the growth.</p>
+            <div class="creator-info">
+                <strong>Step 4</strong>
+                <span>Post</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="testimonials-footer reveal">
+        <a href="waitlist.html" class="cta-massive" style="text-decoration: none; display: inline-block;">Join the Waitlist</a>
+    </div>
+</section>
+
+<section id="faqs" class="faq-section reveal">
+    <div class="faq-header reveal">
+        <div class="features-badge-container reveal">
+            <span class="features-badge">Support</span>
+        </div>
+        <h2 class="faq-title reveal">Creator questions, <br> answered<span>.</span></h2>
+        <p class="faq-description">
+            Scrabl. is designed to remove the friction of post-creation stress. 
+            Focus on your craft while we handle the distribution logistics.
+        </p>
+    </div>
+
+    <div class="faq-grid reveal">
+        <div class="faq-card glass-panel reveal">
+            <h3>Can Scrabl<span style="color: var(--accent);">.</span> suggest captions and hashtags from my clip?</h3>
+            <p>Yes. Our AI analyzes your raw footage to generate context-aware captions and high-ranking hashtag sets tailored to your specific niche.</p>
+        </div>
+
+        <div class="faq-card glass-panel reveal">
+            <h3>How quickly can I get post-ready content?</h3>
+            <p>Instantly. Once your raw asset is uploaded, Scrabl. processes the sync and remix in seconds, delivering a complete viral package immediately.</p>
+        </div>
+
+        <div class="faq-card glass-panel reveal">
+            <h3>Does Scrabl<span style="color: var(--accent);">.</span> work for TikTok and Instagram only?</h3>
+            <p>While we specialize in TikTok and IG Reels/Stories, our output formats are scalable for YouTube Shorts and LinkedIn video content as well.</p>
+        </div>
+
+        <div class="faq-card glass-panel reveal">
+            <h3>Do I need editing skills to use it?</h3>
+            <p>Zero. Scrabl. acts as your AI coach and editor, turning basic clips into polished assets without you needing to open a complex timeline.</p>
+        </div>
+
+        <div class="faq-card glass-panelreveal">
+            <h3>Can I use Scrabl<span style="color: var(--accent);">.</span> for thumbnails and descriptions?</h3>
+            <p>Though we don't generate branded thumbnails, but there is SEO-optimized descriptions, and even growth prompts to spark more engagement.</p>
+        </div>
+
+        <div class="faq-card glass-panel reveal">
+            <h3>How does Scrabl<span style="color: var(--accent);">.</span> keep my content on-brand?</h3>
+            <p>Scrabl. learns your unique voice and aesthetic over time, ensuring every caption and visual remix aligns with your established brand identity.</p>
+        </div>
+    </div>
+
+    <div class="faq-footer reveal">
+        <p>Still have questions?</p>
+        <a href="waitlist.html" class="cta-massive" style="text-decoration: none; display: inline-block;">Join the Waitlist</a>
+    </div>
+</section>
+
+
+
+
+
+
+<section id="feedback" class="offset-section feedback-area reveal">
+    <div class="offset-header reveal">
+        <div class="features-badge-container reveal">
+            <span class="features-badge">Community</span>
+        </div>
+        <h2 class="offset-title">Tell us what <br> Scrabl<span style="color: var(--accent);">.</span> should <br> do next<span style="color: var(--accent);">.</span></h2>
+        <p class="offset-description">
+            We are building this for the next generation of creators. Your feedback helps us remove the friction and stress from your daily workflow.
+        </p>
+    </div>
+
+    <div class="offset-content reveal">
+       <div class="feedback-form-container reveal">
+   <form id="creator-feedback-form">
+    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" placeholder="John Doe" required>
+        </div>
+        <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" placeholder="creator@scrabl.com" required>
+        </div>
+    </div>
+
+    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="form-group">
+            <label>Category</label>
+            <select required>
+                <option value="" disabled selected>Select category</option>
+                <option value="feature">Feature Request</option>
+                <option value="bug">Bug Report</option>
+                <option value="ui">UI/UX Design</option>
+                <option value="other">General Feedback</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Rating</label>
+            <div class="star-rating">
+                <i data-lucide="star" class="star-icon" data-value="1"></i>
+                <i data-lucide="star" class="star-icon" data-value="2"></i>
+                <i data-lucide="star" class="star-icon" data-value="3"></i>
+                <i data-lucide="star" class="star-icon" data-value="4"></i>
+                <i data-lucide="star" class="star-icon" data-value="5"></i>
+            </div>
+            <input type="hidden" name="rating" id="rating-input" value="0">
+        </div>   
+    </div>
+
+    <div class="form-group" style="margin-bottom: 25px;">
+        <label>Message</label>
+        <textarea rows="5" placeholder="What’s on your mind?" required></textarea>
+    </div>
+
+    <button type="submit" class="cta-massive" style="width: 100%; border-radius: 12px; padding: 18px;">
+        Send feedback
+    </button>
+    
+    <p class="form-note" style="text-align: center; margin-top: 15px; font-size: 0.85rem; color: var(--subtext);">
+        We read every submission to shape the Scrabl. roadmap.
+    </p>
+</form>
+</div>
+</section>
+
+<section class="final-cta reveal">
+    <div class="cta-container" id="cta-engine">
+        <div class="bubble-stream">
+            <div class="bubble b1"></div>
+            <div class="bubble b2"></div>
+            <div class="bubble b3"></div>
+            <div class="bubble b4"></div>
+            <div class="bubble b5"></div>
+        </div>
+
+        <div class="cta-content">
+            <div class="cta-icon-wrapper">
+                <i data-lucide="leaf" class="cta-vegan-icon"></i>
+            </div>
+            
+            <h2 class="cta-title">Ready to scale your content?</h2>
+            <p class="cta-description">
+                Join the waitlist and be the first to experience Scrabl. for effortless content creation and viral growth.
+            </p>
+            
+            <div class="cta-button-group">
+                <a href="waitlist.html" class="cta-btn-primary">Reserve Your Spot</a>
+                <a href="#testimonials" class="cta-btn-secondary">Why Scrabl?</a>
+            </div>
+
+            <div class="cta-status">
+                <span class="pulse-dot"></span> 
+                <span class="status-text">MOMENTUM_ENGINE_ACTIVE</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <footer class="main-footer reveal">
+    <div class="footer-container reveal">
+        <div class="footer-brand reveal">
+            <a href="index.html" class="logo auth-brand" aria-label="Scrabl home">
+                <i data-lucide="leaf" class="logo-icon-vegan"></i>
+                scrabl<span>.</span>
+            </a>
+            <p class="brand-tagline reveal">Transforming raw ideas into viral content in seconds.</p>
+            <div class="social-links">
+                <a href="#"><i data-lucide="twitter"></i></a>
+                <a href="#"><i data-lucide="instagram"></i></a>
+                <a href="#"><i data-lucide="linkedin"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-grid reveal">
+            <div class="footer-col">
+                <h4>Product</h4>
+                <a href="#features">Solutions</a>
+                <a href="#testimonials">How It Works</a>
+                <a href="#">Roadmap</a>
+                <a href="#">Changelog</a>
+            </div>
+            <div class="footer-col">
+                <h4>Resources</h4>
+                <a href="#blogs">Blog</a>
+                <a href="#">Documentation</a>
+                <a href="#">Help Center</a>
+                <a href="#">Community</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="#">About</a>
+                <a href="#">Careers</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-legal reveal">
+        <p>© 2026 Scrabl Inc. Built for the next generation of creators.</p>
+        <div class="status-indicator">
+            <span class="status-dot"></span> Craft Influence
+        </div>
+    </div>
+</footer>
+
+
+   <script src="script.js"></script>
+    <script>
+      lucide.createIcons();
+    </script>
+</body>
+</body>
+</html>

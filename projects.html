@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Active Projects</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+
+        :root {
+            --accent: #D4AF37; /* Lagos Gold */
+            --bg: #050507;
+            --panel: #0a0a0c;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.08);
+            --sidebar-expanded: 260px;
+            --sidebar-collapsed: 80px;
+            --transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+        body { margin: 0; background: var(--bg); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- SIDEBAR SYSTEM (SYNCED) --- */
+        nav.sidebar {
+            width: var(--sidebar-expanded);
+            border-right: 1px solid var(--border);
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1000;
+        }
+        nav.sidebar.collapsed { width: var(--sidebar-collapsed); padding: 40px 0; align-items: center; }
+
+        .collapse-toggle {
+            position: absolute; top: 44px; right: -12px; width: 24px; height: 24px;
+            background: var(--accent); color: #000; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; border: none;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5); z-index: 1002;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; text-decoration: none; color: inherit; width: 100%; padding-left: 10px; }
+        .brand i { color: var(--accent); filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.4)); }
+        .brand span { font-weight: 800; font-size: 1.5rem; letter-spacing: -1.2px; transition: opacity 0.2s; }
+        .sidebar.collapsed .brand span { opacity: 0; display: none; }
+
+        .nav-links { flex: 1; display: flex; flex-direction: column; gap: 4px; width: 100%; }
+        .nav-item {
+            display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 12px;
+            color: #666; text-decoration: none; transition: var(--transition); position: relative;
+        }
+        .nav-item.active { background: linear-gradient(90deg, rgba(212, 175, 55, 0.1), transparent); color: #fff; box-shadow: inset 3px 0 0 var(--accent); }
+        .nav-item:hover:not(.active) { color: #fff; background: var(--glass); }
+        .sidebar.collapsed .nav-item { justify-content: center; padding: 12px 0; width: 48px; margin: 0 auto; }
+        .sidebar.collapsed .nav-item span { display: none; }
+
+        .nav-separator { height: 1px; background: var(--border); margin: 20px 15px; width: calc(100% - 30px); }
+        .sidebar.collapsed .nav-separator { width: 30px; margin: 20px auto; }
+
+        .tooltip {
+            position: absolute; left: 100%; margin-left: 20px; background: var(--accent); color: #000;
+            padding: 6px 12px; border-radius: 6px; font-size: 0.7rem; font-weight: 800;
+            opacity: 0; pointer-events: none; transition: 0.2s; white-space: nowrap; z-index: 1001;
+        }
+        .sidebar.collapsed .nav-item:hover .tooltip { opacity: 1; margin-left: 12px; }
+
+        .profile-card { background: var(--glass); border: 1px solid var(--border); padding: 16px; border-radius: 20px; margin-top: auto; display: flex; flex-direction: column; gap: 12px; transition: var(--transition); }
+        .sidebar.collapsed .profile-card { background: transparent; border: none; padding: 0; align-items: center; }
+
+        .avatar-container { position: relative; width: fit-content; }
+        .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: #1a1a1a; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; font-size: 0.8rem; }
+        .sidebar.collapsed .avatar-circle { width: 48px; height: 48px; border-color: var(--accent); }
+        .active-pulse { position: absolute; bottom: 2px; right: 2px; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; border: 2px solid #000; }
+        .active-pulse::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; background: var(--accent); animation: gold-pulse 2s infinite; }
+        @keyframes gold-pulse { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+
+        .user-info h4 { margin: 0; font-size: 0.9rem; font-weight: 800; color: #fff; }
+        .user-info p { margin: 2px 0 0; font-size: 0.7rem; color: #555; }
+        .upgrade-btn { width: 100%; padding: 10px; background: var(--accent); border: none; border-radius: 10px; font-weight: 800; font-size: 0.75rem; cursor: pointer; color: #000; }
+        .sidebar.collapsed .user-info, .sidebar.collapsed .upgrade-btn { display: none; }
+
+        /* --- MAIN CONTENT --- */
+        main.content { flex: 1; overflow-y: auto; padding: 40px 60px; position: relative; }
+
+        /* HEADER TITLE */
+        .header-title { margin-bottom: 40px; }
+        .header-title h1 { font-size: 2.5rem; font-weight: 800; margin: 0; letter-spacing: -1.5px; }
+        .header-title p { color: #666; margin-top: 8px; font-size: 1.1rem; }
+
+        /* AI INSIGHT BANNER */
+        .ai-banner {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.15), transparent);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 16px 24px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        .ai-banner i { color: var(--accent); }
+        .ai-banner p { margin: 0; font-size: 0.9rem; color: #ddd; }
+
+        /* TOP BAR */
+        .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .top-bar h1 { font-size: 2rem; font-weight: 800; margin: 0; letter-spacing: -1px; }
+        .top-bar p { color: #666; margin: 4px 0 0; }
+
+        .action-group { display: flex; gap: 15px; align-items: center; }
+        .search-wrapper { position: relative; }
+        .search-wrapper i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #444; width: 18px; }
+        .search-input { 
+            background: var(--panel); border: 1px solid var(--border); padding: 12px 12px 12px 42px; 
+            border-radius: 12px; color: #fff; width: 280px; transition: 0.3s;
+        }
+        .search-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); }
+
+        .new-proj-btn { 
+            background: var(--accent); color: #000; border: none; padding: 12px 24px; 
+            border-radius: 12px; font-weight: 800; display: flex; align-items: center; gap: 8px; cursor: pointer;
+            transition: 0.3s;
+        }
+        .new-proj-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3); }
+
+        /* FILTERS */
+        .controls-row { display: flex; justify-content: space-between; margin-bottom: 25px; align-items: center; }
+        .filter-tabs { display: flex; gap: 8px; }
+        .tab { 
+            padding: 8px 18px; border-radius: 30px; font-size: 0.85rem; font-weight: 600; 
+            color: #666; cursor: pointer; transition: 0.3s; border: 1px solid transparent;
+        }
+        .tab:hover { color: #fff; }
+        .tab.active { background: var(--glass); border-color: var(--border); color: var(--accent); }
+
+        .sort-dropdown { background: transparent; border: none; color: #666; font-family: inherit; font-weight: 600; cursor: pointer; outline: none; }
+
+        /* PROJECT CARDS */
+        #projects-grid { display: flex; flex-direction: column; gap: 20px; }
+
+        .project-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 240px 1fr 200px;
+            gap: 40px;
+            align-items: center;
+            transition: var(--transition);
+            animation: cardSlide 0.5s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+        .project-card:hover { 
+            border-color: rgba(212, 175, 55, 0.3); 
+            transform: translateY(-4px);
+            background: rgba(255,255,255,0.01);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .proj-left h3 { margin: 0 0 6px 0; font-size: 1.2rem; font-weight: 800; }
+        .proj-type { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 1px; display: block; margin-bottom: 15px; }
+        
+        .progress-container { width: 100%; height: 6px; background: #1a1a1a; border-radius: 10px; margin-top: 10px; }
+        .progress-bar { height: 100%; background: var(--accent); border-radius: 10px; width: 0; transition: width 1.5s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 0 10px var(--accent); }
+
+        .proj-center { border-left: 1px solid var(--border); border-right: 1px solid var(--border); padding: 0 40px; }
+        .proj-preview { color: #888; font-size: 0.9rem; line-height: 1.6; margin: 0 0 15px 0; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        
+        .status-badge { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .status-generating { color: #3498db; } .status-generating .status-dot { background: #3498db; animation: pulse-blue 1.5s infinite; }
+        .status-optimized { color: #2ecc71; } .status-optimized .status-dot { background: #2ecc71; }
+        .status-needs_hook { color: #e67e22; } .status-needs_hook .status-dot { background: #e67e22; }
+
+        .proj-right { display: flex; flex-direction: column; gap: 10px; }
+        .btn-continue { background: var(--accent); color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        .btn-secondary { background: var(--glass); color: #fff; border: 1px solid var(--border); padding: 10px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.8rem; }
+        .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+        .btn-delete:hover { background: rgba(231, 76, 60, 0.2); border-color: #e74c3c; color: #e74c3c; }
+
+        .proj-footer { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid var(--border); margin-top: 5px; }
+        .tag-list { display: flex; gap: 10px; }
+        .tag { font-size: 0.7rem; color: #555; font-weight: 700; }
+        .last-edited { font-size: 0.75rem; color: #444; }
+
+        /* EMPTY STATE */
+        .empty-state { text-align: center; padding: 100px 0; display: none; }
+        .empty-state i { color: #1a1a1a; margin-bottom: 20px; }
+        .empty-state h2 { font-size: 1.5rem; color: #444; }
+
+        /* QUICK ACTION BUTTON */
+        .fab { 
+            position: fixed; bottom: 40px; right: 40px; width: 60px; height: 60px; 
+            background: var(--accent); border-radius: 50%; display: flex; align-items: center; 
+            justify-content: center; color: #000; box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+            cursor: pointer; transition: 0.3s; z-index: 999;
+        }
+        .fab:hover { transform: scale(1.1) rotate(90deg); }
+
+        @keyframes pulse-blue { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+        @keyframes cardSlide { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 1100px) {
+            .project-card { grid-template-columns: 1fr; gap: 20px; }
+            .proj-center { border: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar" id="sidebar">
+        <button class="collapse-toggle" onclick="toggleSidebar()">
+            <i data-lucide="chevron-left" id="toggle-icon"></i>
+        </button>
+
+        <a href="dashboard.html" class="brand">
+            <i data-lucide="leaf"></i>
+            <span>scrabl.</span>
+        </a>
+
+        <div class="nav-links">
+            <a href="dashboard.html" class="nav-item">
+                <i data-lucide="home"></i> <span>Home</span>
+                <div class="tooltip">Home</div>
+            </a>
+            <a href="studio.html" class="nav-item">
+                <i data-lucide="sparkles"></i> <span>Studio</span>
+                <div class="tooltip">Studio</div>
+            </a>
+            <a href="vault.html" class="nav-item">
+                <i data-lucide="archive"></i> <span>Vault</span>
+                <div class="tooltip">Vault</div>
+            </a>
+
+            <a href="insights.html" class="nav-item">
+                <i data-lucide="bar-chart-2"></i> <span>Insights</span>
+                <div class="tooltip">Insights</div>
+            </a>
+            <a href="alerts.html" class="nav-item">
+                <i data-lucide="bell"></i> <span>Alerts</span>
+                <div class="tooltip">Alerts</div>
+            </a>
+
+            <div class="nav-separator"></div>
+
+            <a href="projects.html" class="nav-item active">
+                <i data-lucide="folder-kanban"></i> <span>Projects</span>
+                <div class="tooltip">Projects</div>
+            </a>
+
+            <a href="settings.html" class="nav-item">
+                <i data-lucide="settings"></i> <span>Settings</span>
+                <div class="tooltip">Settings</div>
+            </a>
+        </div>
+
+        <div class="profile-card">
+            <div class="avatar-container">
+                <div class="avatar-circle" id="avatar-circle">??</div>
+                <div class="active-pulse"></div>
+            </div>
+            <div class="user-info">
+                <h4 id="user-display-name">Loading...</h4>
+                <p id="user-display-handle">@user</p>
+            </div>
+            <button class="upgrade-btn">Upgrade</button>
+        </div>
+    </nav>
+
+    <main class="content">
+        <header class="header-title">
+            <h1>Projects</h1>
+            <p>Your vault of generated content and creative assets.</p>
+        </header>
+
+        <div class="empty-state" id="empty-state" style="opacity: 0; transition: opacity 0.6s ease-out; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 80vh;">
+            <h2 style="font-size: 1.4rem; margin: 0 0 16px 0; font-weight: 800; letter-spacing: -0.5px;">Generate content with your vibes and OCR.</h2>
+            <p style="font-size: 0.95rem; color: #888; text-align: center; margin: 0 0 32px 0; max-width: 500px;">
+                Each generation is automatically saved to your vault and appears here as a project.
+            </p>
+            <button class="new-proj-btn" onclick="createNewProject()" style="display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="sparkles" style="width: 18px; height: 18px;"></i> Go to Studio
+            </button>
+        </div>
+
+        <div id="projects-grid">
+            </div>
+    </main>
+
+    <div class="fab" onclick="createNewProject()">
+        <i data-lucide="plus"></i>
+    </div>
+
+    <script>
+        // --- LOAD PROJECTS FROM VAULT ---
+        function loadProjectsFromVault() {
+            const vaultData = localStorage.getItem('scrabl_vault');
+            if (!vaultData) return [];
+            
+            try {
+                const vault = JSON.parse(vaultData);
+                // Map vault entries to project format
+                return vault.map((entry, index) => ({
+                    id: index,
+                    title: entry.title || 'Untitled Project',
+                    type: entry.type || 'Generated Content',
+                    progress: 100,
+                    previewText: entry.preview || entry.content?.substring(0, 100) || 'Generated content',
+                    status: 'completed',
+                    tags: entry.tags || ['#Generated'],
+                    lastEdited: entry.date || 'Recently'
+                }));
+            } catch (error) {
+                console.error('Failed to load projects:', error);
+                return [];
+            }
+        }
+
+        // --- DATA MODEL ---
+        let projectsData = loadProjectsFromVault();
+
+        // --- CORE FUNCTIONS ---
+
+        function renderProjects(data) {
+            const grid = document.getElementById('projects-grid');
+            const empty = document.getElementById('empty-state');
+            
+            if (data.length === 0) {
+                grid.innerHTML = "";
+                empty.style.display = "flex";
+                setTimeout(() => {
+                    empty.style.opacity = "1";
+                }, 50);
+                return;
+            }
+
+            empty.style.opacity = "0";
+            setTimeout(() => {
+                empty.style.display = "none";
+            }, 600);
+
+            grid.innerHTML = data.map(proj => `
+                <div class="project-card" id="proj-${proj.id}">
+                    <div class="proj-left">
+                        <span class="proj-type">${proj.type}</span>
+                        <h3>${proj.title}</h3>
+                        <div class="progress-container">
+                            <div class="progress-bar" style="width: ${proj.progress}%"></div>
+                        </div>
+                        <span style="font-size: 0.7rem; color: #444; margin-top: 5px; display: block;">${proj.progress}% Complete</span>
+                    </div>
+
+                    <div class="proj-center">
+                        <p class="proj-preview">"${proj.previewText}"</p>
+                        <div class="status-badge status-${proj.status}">
+                            <div class="status-dot"></div>
+                            ${proj.status.replace('_', ' ').toUpperCase()}
+                        </div>
+                    </div>
+
+                    <div class="proj-right">
+                        <button class="btn-continue" onclick="handleAction('View', ${proj.id})">View</button>
+                        <button class="btn-secondary btn-delete" onclick="deleteProject(${proj.id})">Remove</button>
+                    </div>
+
+                    <div class="proj-footer">
+                        <div class="tag-list">
+                            ${proj.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                        </div>
+                        <span class="last-edited">Saved ${proj.lastEdited}</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        function handleAction(action, id) {
+            console.log(`${action} project ID: ${id}`);
+            if (action === 'View') {
+                alert(`Viewing project: ${projectsData[id].title}`);
+            }
+        }
+
+        function deleteProject(id) {
+            const card = document.getElementById(`proj-${id}`);
+            card.style.transform = "scale(0.9)";
+            card.style.opacity = "0";
+            setTimeout(() => {
+                projectsData = projectsData.filter((_, idx) => idx !== id);
+                // Update vault
+                localStorage.setItem('scrabl_vault', JSON.stringify(projectsData));
+                renderProjects(projectsData);
+            }, 400);
+        }
+
+        function filterProjects(type, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            
+            const filtered = type === 'All' ? projectsData : projectsData.filter(p => p.type === type);
+            renderProjects(filtered);
+        }
+
+        function handleSearch(query) {
+            const filtered = projectsData.filter(p => p.title.toLowerCase().includes(query.toLowerCase()));
+            renderProjects(filtered);
+        }
+
+        function sortProjects(criteria) {
+            let sorted = [...projectsData];
+            if (criteria === 'progress') sorted.sort((a,b) => b.progress - a.progress);
+            if (criteria === 'title') sorted.sort((a,b) => a.title.localeCompare(b.title));
+            renderProjects(sorted);
+        }
+
+        function createNewProject() {
+            console.log("Going to Studio to create project...");
+            window.location.href = 'studio.html';
+        }
+
+        // --- SIDEBAR & USER IDENTITY ---
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const icon = document.getElementById('toggle-icon');
+            sidebar.classList.toggle('collapsed');
+            icon.setAttribute('data-lucide', sidebar.classList.contains('collapsed') ? 'chevron-right' : 'chevron-left');
+            lucide.createIcons();
+        }
+
+        function syncSidebarUser() {
+            const userData = localStorage.getItem('scrabl_user');
+            if (userData) {
+                const user = JSON.parse(userData);
+                document.getElementById('user-display-name').textContent = user.name;
+                document.getElementById('user-display-handle').textContent = `@${user.name.split(' ')[0].toLowerCase()}_s`;
+                document.getElementById('avatar-circle').textContent = user.name.split(' ').map(n => n[0]).join('').substring(0, 2);
+            } else {
+                // Fallback
+                document.getElementById('user-display-name').textContent = "Elijah";
+                document.getElementById('user-display-handle').textContent = "@elijah_s";
+                document.getElementById('avatar-circle').textContent = "EL";
+            }
+        }
+
+        window.onload = () => {
+            renderProjects(projectsData);
+            syncSidebarUser();
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>

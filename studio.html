@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scrabl | Studio Engine</title>
+    <link rel="icon" type="image/png" href="images/leaf.png">
+    <link rel="stylesheet" href="studio.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <nav class="sidebar" id="sidebar">
+    <button class="collapse-toggle" onclick="toggleSidebar()">
+        <i data-lucide="chevron-left" id="toggle-icon"></i>
+    </button>
+
+    <a href="dashboard.html" class="brand">
+        <i data-lucide="leaf"></i>
+        <span>scrabl.</span>
+    </a>
+
+    <div class="nav-links">
+        <a href="dashboard.html" class="nav-item">
+            <i data-lucide="home"></i> <span>Home</span>
+            <div class="tooltip">Home</div>
+        </a>
+        <a href="studio.html" class="nav-item active">
+            <i data-lucide="sparkles"></i> <span>Studio</span>
+            <div class="tooltip">Studio</div>
+        </a>
+        <a href="vault.html" class="nav-item">
+            <i data-lucide="archive"></i> <span>Vault</span>
+            <div class="tooltip">Vault</div>
+        </a>
+        <a href="insights.html" class="nav-item">
+            <i data-lucide="bar-chart-2"></i> <span>Insights</span>
+            <div class="tooltip">Insights</div>
+        </a>
+        <a href="alerts.html" class="nav-item">
+            <i data-lucide="bell"></i> <span>Alerts</span>
+            <div class="tooltip">Alerts</div>
+        </a>
+
+        <div class="nav-separator"></div>
+
+        <a href="projects.html" class="nav-item">
+            <i data-lucide="folder-git-2"></i> <span>Projects</span>
+            <div class="tooltip">Projects</div>
+        </a>
+        <a href="settings.html" class="nav-item">
+            <i data-lucide="settings"></i> <span>Settings</span>
+            <div class="tooltip">Settings</div>
+        </a>
+    </div>
+
+    <div class="profile-card">
+        <div class="avatar-container">
+            <div class="avatar-circle" id="avatar-circle">??</div>
+            <div class="active-pulse"></div>
+        </div>
+        <div class="user-info">
+            <h4 id="user-display-name">Loading...</h4>
+            <p id="user-display-handle">@user</p>
+        </div>
+        <button class="upgrade-btn">Upgrade</button>
+    </div>
+</nav>
+
+
+   <!-- PANE 1: STUDIO CONFIG -->
+<aside class="pane toolbox">
+    <div class="pane-header">Studio Config</div>
+    
+
+    <!-- GENERATION INGREDIENTS -->
+<div class="group">
+    <label class="tag">I want to generate...</label>
+    <div class="multi-select-grid" id="feature-selector">
+        <button class="chip" data-value="title"><i data-lucide="heading"></i> Title</button>
+        <button class="chip" data-value="hook"><i data-lucide="zap"></i> Hook</button>
+        <button class="chip" data-value="description"><i data-lucide="align-left"></i> Description</button>
+        <button class="chip" data-value="caption"><i data-lucide="message-square"></i> Caption</button>
+        <button class="chip full-width" data-value="hashtags"><i data-lucide="hash"></i> Hashtags</button>
+    </div>
+</div>
+
+    <!-- VIBE SELECTION (The Energy) -->
+    <div class="group">
+        <label class="tag">Current Vibe</label>
+        <div class="vibe-deck">
+            <div class="vibe-card vibe-btn" data-vibe="viral">
+                <i data-lucide="flame"></i>
+                <span>Scroll-Stopper</span>
+            </div>
+            <div class="vibe-card vibe-btn" data-vibe="deep">
+                <i data-lucide="brain"></i>
+                <span>Deep Dive</span>
+            </div>
+            <div class="vibe-card vibe-btn" data-vibe="warm">
+                <i data-lucide="heart"></i>
+                <span>Relatable</span>
+            </div>
+            <div class="vibe-card vibe-btn" data-vibe="minimal">
+                <i data-lucide="minus"></i>
+                <span>Cold Truth</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- VOICE SYNC (From Onboarding) -->
+    <div class="group">
+        <div class="voice-sync-box">
+            <div class="sync-info">
+                <label class="tag">Brand Voice</label>
+                <p id="voice-preview">Loading your DNA...</p>
+            </div>
+            <label class="switch">
+                <input type="checkbox" checked id="use-onboarding-voice">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+</aside>
+
+    <!-- STAGE: CENTER WORKSPACE -->
+    <section class="stage">
+        <div class="workspace-header">
+            <h2>Scrabl Intelligence Studio</h2>
+        </div>
+
+        <div class="workspace-grid">
+            <!-- Left: Input Cluster -->
+            <div class="input-cluster">
+                <div class="upload-zone" id="drop-zone">
+                    <input type="file" id="file-input" hidden accept="image/*">
+                    <div id="upload-prompt">
+                        <i data-lucide="image-plus" style="color: var(--accent); margin-bottom: 12px;"></i>
+                        <p style="margin: 0; font-weight: 600;">Drop screenshot or <span style="color: var(--accent)">Browse</span></p>
+                        <p style="font-size: 0.75rem; color: var(--text-dim); margin-top: 5px;">OCR extracts data automatically</p>
+                    </div>
+                    <img id="image-preview" src="">
+                </div>
+
+                <div class="ocr-display">
+                    <span class="ocr-label">Extracted Context</span>
+                    <div class="ocr-box" id="ocr-output">Awaiting image upload...</div>
+                </div>
+
+                <div style="flex: 1;">
+                    <span class="ocr-label">Raw Idea / Directions</span>
+                    <textarea id="short-note" placeholder="What's the goal for this content? (e.g. Focus on price action, make it punchy for Gen Z)"></textarea>
+                </div>
+            </div>
+
+            <!-- Right: AI Engine Pane -->
+            <div class="engine-pane">
+                <div class="engine-overlay" id="engine-loader">
+                    <div class="orb"></div>
+                    <div id="status-text">Engine Spooling...</div>
+                </div>
+
+                <div class="result-stage" id="result-stage">
+                    <!-- Results will be injected here -->
+                </div>
+
+                <div id="empty-state" style="text-align: center; margin-top: 100px; color: var(--text-dim);">
+                    <i data-lucide="cpu" style="width: 48px; height: 48px; opacity: 0.2; margin-bottom: 20px;"></i>
+                    <p>Trigger the engine to assemble your signal.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="trigger-container">
+            <button class="gold-btn" id="btn-scrabl">
+                <i data-lucide="zap"></i>
+                <span>Trigger Scrabl</span>
+            </button>
+        </div>
+    </section>
+    
+    <!-- PANE 3: OUTPUT & EXPORT -->
+<aside class="pane output-pane">
+    <div class="pane-header">Final Output</div>
+    
+    <div class="output-container glass">
+        <div class="output-toolbar">
+            <button class="action-btn" id="copy-text" title="Copy to Clipboard">
+                <i data-lucide="copy"></i>
+            </button>
+            <button class="action-btn" id="download-pdf" title="Download as PDF">
+                <i data-lucide="file-text"></i>
+            </button>
+        </div>
+        
+        <div id="final-output-display" class="output-content">
+            <p class="placeholder-text">Your generated signal will appear here...</p>
+        </div>
+    </div>
+
+    <div class="group" style="margin-top: 24px;">
+        <label class="tag">System Status</label>
+        <div class="status-indicator">
+            <span class="pulse-dot"></span>
+            <span id="system-msg">Active</span>
+        </div>
+    </div>
+</aside>
+
+          <script type="module" src="studio.js"></script>                                                              
+</body>
+</html>
